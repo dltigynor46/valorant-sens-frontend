@@ -1,68 +1,132 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Valorant Sensitivity Calculator</title>
+  <meta name="description" content="Calculate your Valorant eDPI and cm/360 locally in your browser, then save or share your settings.">
+  <meta property="og:title" content="Valorant Sensitivity Calculator">
+  <meta property="og:description" content="Calculate eDPI and cm/360 locally, then save or share your Valorant sensitivity settings.">
+  <title>Valorant Sensitivity Calculator | eDPI &amp; cm/360</title>
   <link rel="stylesheet" href="styles.css">
-  <!-- Google AdSense -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxxxxxxxxxxxxxx" crossorigin="anonymous"></script>
 </head>
 <body>
-  <header>
-    <h1>Valorant Sensitivity Calculator</h1>
+  <header class="site-header">
+    <div class="container">
+      <p class="eyebrow">LOCAL, PRIVATE CALCULATION</p>
+      <h1>Valorant Sensitivity Calculator</h1>
+      <p class="lede">Understand your current setup in seconds. Your values stay in this browser unless you choose to share a link.</p>
+    </div>
   </header>
-  <main>
-    <section id="calculator">
-      <label for="dpi">DPI:</label>
-      <input type="number" id="dpi" required>
-      <label for="sensitivity">Sensitivity:</label>
-      <input type="number" id="sensitivity" step="0.001" required>
-      <button id="calculateBtn">Calculate</button>
+
+  <main class="container">
+    <section class="panel calculator-panel" aria-labelledby="calculator-title">
+      <h2 id="calculator-title">Calculate your settings</h2>
+      <p class="section-intro">Enter your mouse DPI and Valorant in-game sensitivity. Try <strong>800 DPI</strong> and <strong>0.320</strong> if you need an example.</p>
+
+      <form id="calculatorForm" novalidate>
+        <div class="field">
+          <label for="dpi">Mouse DPI</label>
+          <input type="number" id="dpi" name="dpi" min="100" max="20000" step="1" inputmode="numeric" required aria-describedby="dpi-help">
+          <p id="dpi-help" class="field-help">Whole number from 100 to 20,000.</p>
+        </div>
+
+        <div class="field">
+          <label for="sensitivity">Valorant sensitivity</label>
+          <input type="number" id="sensitivity" name="sensitivity" min="0.001" max="10" step="0.001" inputmode="decimal" required aria-describedby="sensitivity-help">
+          <p id="sensitivity-help" class="field-help">Number greater than 0 and no higher than 10.</p>
+        </div>
+
+        <p id="formError" class="form-error hidden" role="alert"></p>
+        <button class="button button-primary" type="submit">Calculate settings</button>
+      </form>
     </section>
 
-    <section id="results" class="hidden">
-      <h2>Results</h2>
-      <p>eDPI: <span id="edpi"></span></p>
-      <p>cm/360: <span id="cm360"></span></p>
-      <p>PSA Low: <span id="psaLow"></span></p>
-      <p>PSA Average: <span id="psaAverage"></span></p>
-      <p>PSA High: <span id="psaHigh"></span></p>
+    <section id="results" class="panel hidden" aria-live="polite" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR CURRENT SETUP</p>
+          <h2 id="results-title">Your results</h2>
+        </div>
+        <p class="privacy-note">Calculated locally</p>
+      </div>
+
+      <div class="result-grid">
+        <article class="result-card result-card-primary">
+          <h3>eDPI</h3>
+          <p class="metric"><span id="edpi"></span></p>
+          <p>Mouse DPI multiplied by your in-game sensitivity.</p>
+        </article>
+        <article class="result-card">
+          <h3>cm/360</h3>
+          <p class="metric"><span id="cm360"></span> <small>cm</small></p>
+          <p>Approximate mouse travel for one full 360° turn.</p>
+        </article>
+      </div>
+
+      <article class="exploration-card">
+        <h3>Explore, do not overfit</h3>
+        <p>These are trial points around your current setting, not a promise of a “perfect” sensitivity. Test one value at a time in real matches or practice.</p>
+        <dl class="range-list">
+          <div><dt>Lower trial</dt><dd id="psaLow"></dd></div>
+          <div><dt>Current value</dt><dd id="psaAverage"></dd></div>
+          <div><dt>Higher trial</dt><dd id="psaHigh"></dd></div>
+        </dl>
+      </article>
     </section>
 
-    <section id="proSens" class="hidden">
-      <h2>Random Pro Sensitivity</h2>
-      <p><strong>Player:</strong> <span id="proName"></span></p>
-      <p><strong>DPI:</strong> <span id="proDpi"></span></p>
-      <p><strong>Sensitivity:</strong> <span id="proSensitivity"></span></p>
-      <button id="randomProBtn">Get Random Pro</button>
+    <section class="actions-panel" aria-label="Calculator actions">
+      <button id="randomProBtn" class="button button-secondary" type="button">See a pro setting</button>
+      <div id="share" class="share-action hidden">
+        <button id="shareBtn" class="button button-secondary" type="button">Copy share link</button>
+        <p id="shareCopied" class="share-feedback hidden" role="status"></p>
+      </div>
     </section>
 
-    <section id="history" class="hidden">
-      <h2>Your Calculation History</h2>
-      <ul id="historyList"></ul>
+    <section id="proSens" class="panel hidden" aria-live="polite" aria-labelledby="pro-title">
+      <p class="eyebrow">EXAMPLE SETTING</p>
+      <h2 id="pro-title">A pro player’s setup</h2>
+      <dl class="pro-list">
+        <div><dt>Player</dt><dd id="proName"></dd></div>
+        <div><dt>DPI</dt><dd id="proDpi"></dd></div>
+        <div><dt>Sensitivity</dt><dd id="proSensitivity"></dd></div>
+        <div><dt>eDPI</dt><dd id="proEdpi"></dd></div>
+      </dl>
+      <p class="fine-print">This is an example for comparison, not a recommendation. Settings can change over time.</p>
     </section>
 
-    <section id="share" class="hidden">
-      <button id="shareBtn">Copy Share Link</button>
-      <span id="shareCopied" class="hidden">Copied!</span>
+    <section id="history" class="panel hidden" aria-labelledby="history-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BROWSER-ONLY STORAGE</p>
+          <h2 id="history-title">Recent calculations</h2>
+        </div>
+        <button id="clearHistoryBtn" class="button button-text" type="button">Clear history</button>
+      </div>
+      <p class="section-intro">The latest 10 calculations are stored only in this browser.</p>
+      <ul id="historyList" class="history-list"></ul>
     </section>
-  <section id="affiliate">
-    <h2>Recommended Gear</h2>
-    <p>Check out this gaming mouse on Coupang:</p>
-    <a href="https://www.coupang.com/" target="_blank">Buy gaming mouse</a>
-  </section>
 
+    <section class="panel info-panel" aria-labelledby="faq-title">
+      <h2 id="faq-title">What do these numbers mean?</h2>
+      <details>
+        <summary>What is eDPI?</summary>
+        <p>Effective DPI is mouse DPI multiplied by in-game sensitivity. It makes two setups easier to compare.</p>
+      </details>
+      <details>
+        <summary>What is cm/360?</summary>
+        <p>It estimates how many centimetres you move your mouse to rotate 360 degrees in-game. It is useful for comparing physical mouse travel.</p>
+      </details>
+      <details>
+        <summary>Are my values sent to a server?</summary>
+        <p>No. This version calculates values in your browser. Recent calculations remain in your browser until you clear them.</p>
+      </details>
+    </section>
+  </main>
 
-    <div id="ad-slot">
-  <!-- Advertisement placeholder -->
-</div>
-</main>
+  <footer class="site-footer">
+    <p>Made for Valorant players. Calculations run locally in your browser.</p>
+  </footer>
 
-<footer>
-  <p>Made for Valorant players. All calculations run locally in your browser.</p>
-  <a href="https://buymeacoffee.com/username">Support us</a>
-</footer>
-<script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

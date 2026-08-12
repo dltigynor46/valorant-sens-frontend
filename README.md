@@ -1,36 +1,50 @@
-# Valorant Sensitivity Calculator Frontend
+# Valorant Sensitivity Calculator
 
-This repository contains a simple web interface for calculating Valorant sensitivity metrics. Unlike earlier versions that depended on a remote API, the current implementation runs **entirely in your browser**. You can compute effective DPI (eDPI), cm/360, and Perfect Sensitivity Approximation (PSA) values without any server calls.
+A lightweight, privacy-friendly calculator for understanding Valorant mouse settings. It runs entirely in the browser and does not require a backend for its core features.
 
-## Features
+## What it does
 
-- **Local calculations** of eDPI, cm/360 and PSA low/average/high values – no backend required.
-- **Random pro recommendations**: click a button to see a professional player's DPI and sensitivity.
-- **History tracking**: your past calculations are stored in the browser and listed for quick reference.
-- **Shareable links**: generate a link with your DPI and sensitivity values encoded as query parameters.
-- **Affiliate recommendations**: section for recommended gear (e.g. a gaming mouse) with a link you can replace with your own Coupang or Amazon affiliate URL.
-- **AdSense integration**: includes a placeholder `div` and script tag for Google AdSense. Replace the `ca-pub-xxxxxxxxxxxxxxxx` and ad-slot ID with your own values.
-- **Support link**: footer includes a "Buy me a coffee" link (you can replace the URL).
+- Calculates **eDPI** (`DPI × in-game sensitivity`).
+- Calculates approximate **cm/360**, the physical mouse travel required for one 360° turn.
+- Shows a clearly labelled ±20% **trial range** around the current sensitivity. This is for experimentation, not a claim of a “perfect” setting.
+- Stores the latest 10 calculations **only in the current browser**.
+- Generates shareable links with DPI and sensitivity encoded in the URL.
+- Displays a small set of example pro settings for comparison only.
 
-## Usage
+## How calculations work
+
+The calculator uses the following constants and formulae:
+
+```text
+eDPI = DPI × sensitivity
+cm/360 = (360 / (eDPI × 0.07)) × 2.54
+```
+
+For example, `1600 DPI` and `0.125` sensitivity produces:
+
+```text
+eDPI:   200.00
+cm/360: 65.31 cm
+```
+
+The trial range is calculated as 80%, 100%, and 120% of the entered sensitivity. It is a starting point for controlled practice, not a personalised or scientifically validated recommendation.
+
+## Run locally
+
+No build step is required.
 
 1. Clone or download this repository.
-2. Open `index.html` in a modern web browser.
-3. Enter your DPI and sensitivity and click **Calculate** to see the results.
-4. Use the **Random Pro** button to see example settings from well-known players.
-5. Your calculation history and share link will appear under the results section.
+2. Open `index.html` in a modern browser, or serve the directory with any static web server.
+3. Enter your DPI and Valorant sensitivity, then select **Calculate settings**.
 
-To customize adverts and affiliates:
+## Deploy
 
-- Replace the AdSense client ID and ad slot in `index.html` with your own.
-- Replace the affiliate link in the “Recommended Gear” section with your own affiliate URL.
+The project can be hosted on any static host, including GitHub Pages, Vercel, or Netlify. Because calculations and history are browser-local, no API key, database, or server environment variable is required.
 
-## Deployment
+## Product boundaries
 
-Because everything runs in the browser, you can host this site on any static hosting service (GitHub Pages, Vercel, Netlify, etc.). For GitHub Pages:
+This repository intentionally does not include advertising, affiliate, or support-link placeholders. Add monetisation only after a real destination, disclosure copy, and useful recommendation criteria are ready.
 
-1. Commit the files to the `main` branch.
-2. In your repository's **Settings → Pages**, set the source to the `main` branch and the root folder.
-3. Save the configuration and wait for the site to build.
+## Development notes
 
-Once deployed, share your GitHub Pages URL with others. Advertising revenue (AdSense) and affiliate links will be active on the public site.
+The current MVP is static-first. A separate FastAPI backend repository exists for future server-side capabilities, but the calculator UI does not depend on it.
