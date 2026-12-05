@@ -536,3 +536,199 @@ select:focus {
     padding: 0.55rem 0.45rem;
   }
 }
+
+/* ---------------------------------------------------- 프로 감도 프리셋 */
+.preset-controls {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.preset-controls .field {
+  margin-top: 0;
+}
+
+input[type="search"],
+select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #aebbd0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+}
+
+input[type="search"]:focus,
+select:focus {
+  outline: 3px solid rgba(25, 118, 210, 0.2);
+  border-color: var(--accent);
+}
+
+.preset-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.preset-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.preset-name {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.preset-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.preset-role {
+  flex: none;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #124d8a;
+  background: #e3efff;
+}
+
+.preset-role-duelist {
+  color: #a11d3b;
+  background: #ffe4ea;
+}
+
+.preset-role-controller {
+  color: #124d8a;
+  background: #e3efff;
+}
+
+.preset-role-sentinel {
+  color: #14603f;
+  background: #dff5e9;
+}
+
+.preset-role-initiator {
+  color: #7a4a00;
+  background: #fff1d6;
+}
+
+.preset-role-igl {
+  color: #3d4a63;
+  background: #e8edf7;
+}
+
+.preset-role-flex {
+  color: #5a2a8a;
+  background: #f0e6ff;
+}
+
+.preset-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.preset-stats div {
+  padding: 0.35rem 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+}
+
+.preset-stats dt {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.preset-stats dd {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-apply {
+  width: 100%;
+  margin-top: auto;
+}
+
+.empty-state {
+  padding: 1rem;
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--surface-soft);
+}
+
+/* --------------------------------------------------------- 수익화 슬롯 */
+.monetization-slot {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.monetization-slot[hidden] {
+  display: none;
+}
+
+.affiliate-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--ink);
+  background: #fff;
+  text-decoration: none;
+}
+
+.affiliate-banner-image {
+  width: auto;
+  max-height: 60px;
+  border-radius: 8px;
+}
+
+.affiliate-banner-label {
+  font-weight: 700;
+}
+
+.affiliate-banner-note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+@media (max-width: 600px) {
+  .preset-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .preset-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

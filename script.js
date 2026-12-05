@@ -2,13 +2,22 @@
  * 모든 계산은 브라우저에서만 수행됩니다. 서버 전송 없음.
  */
 
-const PRO_PLAYERS = [
-  { name: "TenZ", dpi: 800, sensitivity: 0.408 },
-  { name: "Asuna", dpi: 800, sensitivity: 0.495 },
-  { name: "Shroud", dpi: 450, sensitivity: 0.78 },
-  { name: "K1ng", dpi: 1600, sensitivity: 0.17 },
-  { name: "Derke", dpi: 800, sensitivity: 0.46 },
-];
+/* 프로 선수 감도 프리셋: pro-presets.js 에서 정의한 공개 데이터를 사용합니다.
+ * (파일이 없거나 비어 있으면 아래 최소 목록으로 동작합니다.)
+ */
+const PRO_PLAYERS =
+  Array.isArray(window.PRO_PRESETS) && window.PRO_PRESETS.length
+    ? window.PRO_PRESETS
+    : [
+        { name: "TenZ", team: "T1", region: "NA", role: "duelist", dpi: 1600, sensitivity: 0.1 },
+        { name: "aspas", team: "MIBR", region: "BR", role: "duelist", dpi: 800, sensitivity: 0.4 },
+        { name: "Derke", team: "Team Vitality", region: "EMEA", role: "duelist", dpi: 400, sensitivity: 0.74 },
+        { name: "MaKo", team: "DRX", region: "KR", role: "controller", dpi: 400, sensitivity: 0.45 },
+        { name: "Boaster", team: "Fnatic", region: "EMEA", role: "igl", dpi: 800, sensitivity: 0.24 },
+      ];
+
+const PRESET_ROLES = ["duelist", "initiator", "controller", "sentinel", "igl", "flex"];
+const PRESET_REGIONS = ["KR", "APAC", "EMEA", "NA", "BR", "CN", "JP"];
 
 const VALORANT_YAW = 0.07;
 const INCH_TO_CM = 2.54;
@@ -27,9 +36,9 @@ const GAMES = {
 
 const I18N = {
   ko: {
-    "meta.title": "발로란트 감도 계산기 | eDPI · cm/360 · 게임 간 변환",
+    "meta.title": "발로란트 감도 계산기 | eDPI · cm/360 · 프로 감도",
     "meta.description":
-      "발로란트 eDPI와 cm/360을 브라우저에서 바로 계산하고, CS2·Apex·오버워치 2 감도로 변환하세요. 모든 계산은 기기 안에서만 이루어집니다.",
+      "발로란트 eDPI와 cm/360을 브라우저에서 바로 계산하고, CS2·Apex·오버워치 2 감도로 변환하세요. TenZ, aspas, Demon1 등 프로 선수 34명의 감도 프리셋도 비교할 수 있습니다.",
     "lang.label": "언어 변경",
     "header.eyebrow": "로컬 계산 · 개인정보 보호",
     "header.title": "발로란트 감도 계산기",
@@ -65,6 +74,34 @@ const I18N = {
     "pro.sens": "감도",
     "pro.edpi": "eDPI",
     "pro.note": "비교용 예시이며 추천이 아닙니다. 선수 설정은 시즌마다 바뀔 수 있습니다.",
+    "presets.eyebrow": "공개 설정 참고",
+    "presets.title": "프로 선수 감도 프리셋",
+    "presets.intro":
+      "이름·팀·역할로 프로 선수를 찾아 내 감도와 비교해 보세요. 카드를 누르면 그 값이 계산기에 바로 들어갑니다.",
+    "presets.count": "{count}명",
+    "presets.searchLabel": "선수·팀 검색",
+    "presets.searchPlaceholder": "예: TenZ, T1, DRX",
+    "presets.roleLabel": "역할",
+    "presets.regionLabel": "지역",
+    "presets.allRoles": "전체 역할",
+    "presets.allRegions": "전체 지역",
+    "presets.empty": "조건에 맞는 선수가 없습니다. 검색어나 필터를 바꿔 보세요.",
+    "presets.note":
+      "공개 프로 설정 트래커(valorantcrosshair.cc, valdb.gg 등) 기준이며 시즌마다 바뀔 수 있습니다. 추천이 아닌 비교용입니다.",
+    "presets.apply": "이 값으로 계산",
+    "role.duelist": "타격대",
+    "role.initiator": "척후대",
+    "role.controller": "전략가",
+    "role.sentinel": "감시자",
+    "role.igl": "지휘관(IGL)",
+    "role.flex": "플렉스",
+    "region.KR": "한국",
+    "region.APAC": "아시아·태평양",
+    "region.EMEA": "유럽·중동",
+    "region.NA": "북미",
+    "region.BR": "브라질",
+    "region.CN": "중국",
+    "region.JP": "일본",
     "history.eyebrow": "브라우저에만 저장",
     "history.title": "최근 계산",
     "history.clear": "기록 지우기",
@@ -113,9 +150,9 @@ const I18N = {
     "err.sens": "감도는 0보다 크고 10 이하여야 합니다.",
   },
   en: {
-    "meta.title": "Valorant Sensitivity Calculator | eDPI, cm/360 & cross-game conversion",
+    "meta.title": "Valorant Sensitivity Calculator | eDPI, cm/360 & pro presets",
     "meta.description":
-      "Calculate your Valorant eDPI and cm/360 locally in your browser, then convert your sensitivity to CS2, Apex Legends and Overwatch 2.",
+      "Calculate your Valorant eDPI and cm/360 locally in your browser, convert your sensitivity to CS2, Apex Legends and Overwatch 2, and compare 34 pro player presets.",
     "lang.label": "Change language",
     "header.eyebrow": "LOCAL, PRIVATE CALCULATION",
     "header.title": "Valorant Sensitivity Calculator",
@@ -151,6 +188,34 @@ const I18N = {
     "pro.sens": "Sensitivity",
     "pro.edpi": "eDPI",
     "pro.note": "This is an example for comparison, not a recommendation. Settings can change over time.",
+    "presets.eyebrow": "PUBLIC SETTINGS REFERENCE",
+    "presets.title": "Pro player sensitivity presets",
+    "presets.intro":
+      "Find pro players by name, team or role and compare them with your sensitivity. Tap a card to load that setting into the calculator.",
+    "presets.count": "{count} players",
+    "presets.searchLabel": "Search player or team",
+    "presets.searchPlaceholder": "e.g. TenZ, T1, DRX",
+    "presets.roleLabel": "Role",
+    "presets.regionLabel": "Region",
+    "presets.allRoles": "All roles",
+    "presets.allRegions": "All regions",
+    "presets.empty": "No players match these filters. Try a different name or filter.",
+    "presets.note":
+      "Based on public pro-settings trackers (valorantcrosshair.cc, valdb.gg and others). Settings change with patches and seasons; use them for comparison, not as a recommendation.",
+    "presets.apply": "Use this setting",
+    "role.duelist": "Duelist",
+    "role.initiator": "Initiator",
+    "role.controller": "Controller",
+    "role.sentinel": "Sentinel",
+    "role.igl": "IGL",
+    "role.flex": "Flex",
+    "region.KR": "Korea",
+    "region.APAC": "Asia-Pacific",
+    "region.EMEA": "EMEA",
+    "region.NA": "North America",
+    "region.BR": "Brazil",
+    "region.CN": "China",
+    "region.JP": "Japan",
     "history.eyebrow": "BROWSER-ONLY STORAGE",
     "history.title": "Recent calculations",
     "history.clear": "Clear history",
@@ -237,6 +302,12 @@ const elements = {
   converterBody: document.getElementById("converterBody"),
   converterCm360: document.getElementById("converterCm360"),
   useCalcButton: document.getElementById("useCalcBtn"),
+  presetList: document.getElementById("presetList"),
+  presetSearch: document.getElementById("presetSearch"),
+  presetRole: document.getElementById("presetRole"),
+  presetRegion: document.getElementById("presetRegion"),
+  presetEmpty: document.getElementById("presetEmpty"),
+  presetCount: document.getElementById("presetCount"),
   metaDescription: document.querySelector('meta[name="description"]'),
   ogTitle: document.querySelector('meta[property="og:title"]'),
   ogDescription: document.querySelector('meta[property="og:description"]'),
@@ -295,6 +366,9 @@ function applyLanguage(lang) {
   }
 
   // 동적으로 만들어진 문구 다시 그리기
+  if (elements.presetSearch) elements.presetSearch.placeholder = t("presets.searchPlaceholder");
+  fillPresetFilters();
+  renderPresets();
   if (lastErrorKey) showErrorKey(lastErrorKey);
   if (lastConverterError) showConverterError(lastConverterError.key, lastConverterError.vars);
   if (currentResult) renderResult(currentResult);
@@ -483,6 +557,162 @@ function showRandomPro() {
   elements.proSensitivity.textContent = formatNumber(pro.sensitivity, 3);
   elements.proEdpi.textContent = formatNumber(proEdpi, 2);
   elements.proSens.classList.remove("hidden");
+}
+
+/* ------------------------------------------------------- 프로 프리셋 */
+function presetRoleLabel(role) {
+  return t("role." + role);
+}
+
+function presetRegionLabel(region) {
+  return t("region." + region);
+}
+
+function presetCm360(preset) {
+  return (360 / (preset.dpi * preset.sensitivity * VALORANT_YAW)) * INCH_TO_CM;
+}
+
+function fillPresetFilters() {
+  if (!elements.presetRole || !elements.presetRegion) return;
+
+  const selectedRole = elements.presetRole.value || "all";
+  const selectedRegion = elements.presetRegion.value || "all";
+
+  elements.presetRole.textContent = "";
+  const allRoles = document.createElement("option");
+  allRoles.value = "all";
+  allRoles.textContent = t("presets.allRoles");
+  elements.presetRole.appendChild(allRoles);
+  PRESET_ROLES.forEach((role) => {
+    const option = document.createElement("option");
+    option.value = role;
+    option.textContent = presetRoleLabel(role);
+    elements.presetRole.appendChild(option);
+  });
+  elements.presetRole.value = PRESET_ROLES.indexOf(selectedRole) >= 0 ? selectedRole : "all";
+
+  elements.presetRegion.textContent = "";
+  const allRegions = document.createElement("option");
+  allRegions.value = "all";
+  allRegions.textContent = t("presets.allRegions");
+  elements.presetRegion.appendChild(allRegions);
+  PRESET_REGIONS.forEach((region) => {
+    const option = document.createElement("option");
+    option.value = region;
+    option.textContent = presetRegionLabel(region);
+    elements.presetRegion.appendChild(option);
+  });
+  elements.presetRegion.value = PRESET_REGIONS.indexOf(selectedRegion) >= 0 ? selectedRegion : "all";
+}
+
+function presetMatches(preset) {
+  const query = elements.presetSearch ? elements.presetSearch.value.trim().toLowerCase() : "";
+  if (query) {
+    const haystack = [
+      preset.name,
+      preset.team,
+      preset.region,
+      presetRegionLabel(preset.region),
+      presetRoleLabel(preset.role),
+    ]
+      .join(" ")
+      .toLowerCase();
+    if (haystack.indexOf(query) === -1) return false;
+  }
+  const role = elements.presetRole ? elements.presetRole.value : "all";
+  if (role !== "all" && preset.role !== role) return false;
+  const region = elements.presetRegion ? elements.presetRegion.value : "all";
+  if (region !== "all" && preset.region !== region) return false;
+  return true;
+}
+
+function presetStat(label, value) {
+  const wrapper = document.createElement("div");
+  const term = document.createElement("dt");
+  term.textContent = label;
+  const detail = document.createElement("dd");
+  detail.textContent = value;
+  wrapper.appendChild(term);
+  wrapper.appendChild(detail);
+  return wrapper;
+}
+
+function renderPresets() {
+  if (!elements.presetList) return;
+
+  const visible = PRO_PLAYERS.filter(presetMatches);
+  elements.presetList.textContent = "";
+
+  visible.forEach((preset) => {
+    const card = document.createElement("li");
+    card.className = "preset-card";
+
+    const head = document.createElement("div");
+    head.className = "preset-head";
+
+    const identity = document.createElement("div");
+    identity.className = "preset-identity";
+    const name = document.createElement("h3");
+    name.className = "preset-name";
+    name.textContent = preset.name;
+    const meta = document.createElement("p");
+    meta.className = "preset-meta";
+    meta.textContent = preset.team + " · " + presetRegionLabel(preset.region);
+    identity.appendChild(name);
+    identity.appendChild(meta);
+
+    const role = document.createElement("span");
+    role.className = "preset-role preset-role-" + preset.role;
+    role.textContent = presetRoleLabel(preset.role);
+
+    head.appendChild(identity);
+    head.appendChild(role);
+
+    const stats = document.createElement("dl");
+    stats.className = "preset-stats";
+    stats.appendChild(presetStat(t("pro.dpi"), String(preset.dpi)));
+    stats.appendChild(presetStat(t("pro.sens"), formatNumber(preset.sensitivity, 3)));
+    stats.appendChild(presetStat("eDPI", formatNumber(preset.dpi * preset.sensitivity, 1)));
+    stats.appendChild(presetStat("cm/360", formatNumber(presetCm360(preset), 1)));
+
+    const apply = document.createElement("button");
+    apply.type = "button";
+    apply.className = "button button-secondary preset-apply";
+    apply.textContent = t("presets.apply");
+    apply.setAttribute("aria-label", preset.name + " — " + t("presets.apply"));
+    apply.addEventListener("click", () => applyPreset(preset));
+
+    card.appendChild(head);
+    card.appendChild(stats);
+    card.appendChild(apply);
+    elements.presetList.appendChild(card);
+  });
+
+  if (elements.presetEmpty) {
+    elements.presetEmpty.classList.toggle("hidden", visible.length > 0);
+  }
+  if (elements.presetCount) {
+    elements.presetCount.textContent = t("presets.count", { count: visible.length });
+  }
+}
+
+function applyPreset(preset) {
+  elements.dpi.value = String(preset.dpi);
+  elements.sensitivity.value = String(preset.sensitivity);
+  clearError();
+  calculate();
+
+  if (elements.converterDpi && elements.converterSens) {
+    elements.converterDpi.value = String(preset.dpi);
+    elements.converterSens.value = String(preset.sensitivity);
+    elements.converterGame.value = "valorant";
+    clearConverterError();
+    convert();
+  }
+
+  if (elements.results) {
+    elements.results.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 /* --------------------------------------------------------------- 공유 */
@@ -678,6 +908,12 @@ elements.useCalcButton.addEventListener("click", useCalculatorValues);
 elements.converterGame.addEventListener("change", clearConverterError);
 elements.converterDpi.addEventListener("input", clearConverterError);
 elements.converterSens.addEventListener("input", clearConverterError);
+
+if (elements.presetSearch) {
+  elements.presetSearch.addEventListener("input", renderPresets);
+  elements.presetRole.addEventListener("change", renderPresets);
+  elements.presetRegion.addEventListener("change", renderPresets);
+}
 
 /* --------------------------------------------------------------- 초기화 */
 applyLanguage(detectLanguage());

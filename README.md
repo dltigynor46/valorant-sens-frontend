@@ -13,7 +13,9 @@
 - **게임 간 감도 변환** — CS2, Apex Legends, Overwatch 2 ↔ VALORANT를 같은 cm/360 기준으로 환산
 - 최근 10개 계산을 **현재 브라우저에만** 저장
 - DPI·감도를 담은 **공유 링크** 생성 (`?dpi=800&sens=0.32&lang=ko`)
-- 참고용 **프로 선수 설정** 예시
+- 참고용 **프로 선수 감도 프리셋 34명** — 이름·팀 검색, 역할(타격대/척후대/전략가/감시자/지휘관/플렉스)·지역 필터, 카드를 누르면 계산기에 바로 적용
+- **검색 유입(SEO)** — canonical, OpenGraph/Twitter 카드, JSON-LD(WebApplication·FAQPage), `sitemap.xml`·`robots.txt`
+- **수익화 설정 분리** — `monetization.config.js` 에 실제 AdSense/제휴 값을 넣을 때만 광고·배너가 표시되고, 비어 있으면 흔적도 남지 않음
 
 ## 계산 방식
 
@@ -58,11 +60,50 @@ python check_frontend.py
 
 다음을 확인합니다.
 
-- `script.js` 문법 오류 없음 (esprima 파싱)
+- JS 4개 파일(`script.js`, `pro-presets.js`, `monetization.config.js`, `monetization.js`) 문법 오류 없음 (esprima 파싱)
 - `index.html` 태그 균형
-- 한국어/영어 번역 키 74개가 서로 일치하고 모두 정의됨
+- 한국어/영어 번역 키 100개가 서로 일치하고 모두 정의됨
 - JS가 참조하는 DOM id가 HTML에 모두 존재
-- 광고/제휴 코드가 포함되지 않음
+- canonical·OG·Twitter·JSON-LD·`sitemap.xml`·`robots.txt` 존재와 값 일치
+- 프로 프리셋 30명 이상, 이름 중복 없음, DPI/감도/역할/지역 값 유효
+- 수익화 설정 기본값이 비어 있고, 가짜 AdSense ID·허위 제휴 링크가 없음
+- 광고/제휴 코드가 페이지 본문(`index.html`·`script.js`·`pro-presets.js`)에 하드코딩되지 않음
+
+## 프로 감도 프리셋 관리
+
+선수 데이터는 `pro-presets.js` 의 `window.PRO_PRESETS` 배열에 있습니다.
+
+```js
+{ name: "TenZ", team: "T1", region: "NA", role: "duelist", dpi: 1600, sensitivity: 0.1 }
+```
+
+- `role`: `duelist` / `initiator` / `controller` / `sentinel` / `igl` / `flex`
+- `region`: `KR` / `APAC` / `EMEA` / `NA` / `BR` / `CN` / `JP`
+
+값은 [valorantcrosshair.cc](https://valorantcrosshair.cc/pro-edpi-list/) 프로 eDPI 목록(2026)을 기준으로 하고 valdb.gg·spikelab.pro·goatsetting.com 으로 교차 확인했습니다. 선수 설정은 시즌마다 바뀌므로 주기적으로 갱신하고, 화면에도 "참고용" 고지를 유지하세요. 수정 후 `python check_frontend.py` 로 형식을 검증합니다.
+
+## 수익화 켜기
+
+`monetization.config.js` 는 커밋되어 있지만 값은 모두 비어 있습니다. 실제 발급받은 값만 채우세요.
+
+```js
+window.MONETIZATION_CONFIG = {
+  adsenseClientId: "ca-pub-1234567890123456", // 본인 AdSense 게시자 ID (16자리)
+  adsenseSlotId: "1234567890",               // 광고 단위 ID
+  affiliateBanner: {
+    url: "https://...",        // 쿠팡 파트너스·아마존 등 제휴 링크 (https 필수)
+    imageUrl: "",             // 배너 이미지 (선택)
+    alt: "",
+    label: "",
+    disclosure: "",            // 비우면 기본 제휴 고지 문구 사용
+  },
+};
+```
+
+- 값이 비어 있거나 형식이 틀리면 `monetization.js` 가 아무 요소도 만들지 않아 광고 자리가 페이지에 남지 않습니다.
+- AdSense ID는 `ca-pub-` + 숫자 16자리, 슬롯 ID는 숫자 8~12자리만 허용합니다.
+- 제휴 링크는 `https://` 만 허용하고 `example.com` 같은 자리표시자는 거부합니다.
+- **가짜 ID나 허위 제휴 링크를 넣지 마세요.** 광고 정책 위반·계정 정지로 이어질 수 있습니다.
 
 ## 다국어 문구 수정
 
@@ -72,8 +113,14 @@ python check_frontend.py
 
 ## 제품 원칙
 
-이 저장소는 광고, 제휴, 후원 링크 자리표시자를 의도적으로 넣지 않습니다.
-실제 목적지, 고지 문구, 유용한 추천 기준이 준비된 뒤에만 수익화를 추가하세요.
+광고와 제휴는 **설정 파일로만** 켜집니다. 저장소에는 실제 ID·링크가 들어 있지 않으며, 값이 없을 때는 빈 광고 영역이나 깨진 배너가 보이지 않습니다. 실제 목적지와 고지 문구가 준비된 뒤에만 값을 채우세요.
+
+## 검색 노출(SEO)
+
+- `https://dltigynor46.github.io/valorant-sens-frontend/sitemap.xml` 과 `robots.txt` 가 배포됩니다.
+- [Google Search Console](https://search.google.com/search-console), [네이버 서치어드바이저](https://searchadvisor.naver.com)에 사이트를 등록하고 sitemap을 제출하면 색인이 빨라집니다.
+- 페이지 내용(프리셋 등)을 크게 바꿨을 때는 `sitemap.xml` 의 `lastmod` 도 갱신하세요.
+- 구조화 데이터(JSON-LD)의 FAQ 문구는 화면의 FAQ와 같게 유지해야 합니다. 문구를 바꿀 때 둘을 함께 수정하세요.
 
 ## 참고
 

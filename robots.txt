@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dltigynor46.github.io/valorant-sens-frontend/sitemap.xml
