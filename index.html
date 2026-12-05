@@ -1,130 +1,196 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate your Valorant eDPI and cm/360 locally in your browser, then save or share your settings.">
-  <meta property="og:title" content="Valorant Sensitivity Calculator">
-  <meta property="og:description" content="Calculate eDPI and cm/360 locally, then save or share your Valorant sensitivity settings.">
-  <title>Valorant Sensitivity Calculator | eDPI &amp; cm/360</title>
+  <meta name="description" content="발로란트 eDPI와 cm/360을 브라우저에서 바로 계산하고, CS2·Apex·오버워치 2 감도로 변환하세요. 모든 계산은 기기 안에서만 이루어집니다.">
+  <meta property="og:title" content="발로란트 감도 계산기 | eDPI · cm/360 · 게임 간 변환">
+  <meta property="og:description" content="발로란트 감도를 eDPI·cm/360으로 계산하고 CS2, Apex Legends, 오버워치 2 감도로 변환하세요. 계산은 브라우저에서만.">
+  <title>발로란트 감도 계산기 | eDPI · cm/360</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
-    <div class="container">
-      <p class="eyebrow">LOCAL, PRIVATE CALCULATION</p>
-      <h1>Valorant Sensitivity Calculator</h1>
-      <p class="lede">Understand your current setup in seconds. Your values stay in this browser unless you choose to share a link.</p>
+    <div class="container header-bar">
+      <div class="lang-switch" role="group" aria-label="Language / 언어" data-i18n-aria-label="lang.label">
+        <button type="button" class="lang-button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" class="lang-button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <p class="eyebrow" data-i18n="header.eyebrow">로컬 계산 · 개인정보 보호</p>
+      <h1 data-i18n="header.title">발로란트 감도 계산기</h1>
+      <p class="lede" data-i18n="header.lede">내 감도를 3초 만에 정리해 보세요. 값을 공유 링크로 만들기 전까지 모든 계산은 이 브라우저 안에서만 이루어집니다.</p>
     </div>
   </header>
 
   <main class="container">
     <section class="panel calculator-panel" aria-labelledby="calculator-title">
-      <h2 id="calculator-title">Calculate your settings</h2>
-      <p class="section-intro">Enter your mouse DPI and Valorant in-game sensitivity. Try <strong>800 DPI</strong> and <strong>0.320</strong> if you need an example.</p>
+      <h2 id="calculator-title" data-i18n="calc.title">감도 계산하기</h2>
+      <p class="section-intro" data-i18n="calc.intro">마우스 DPI와 발로란트 게임 내 감도를 입력하세요. 예시는 800 DPI · 0.320입니다.</p>
 
       <form id="calculatorForm" novalidate>
         <div class="field">
-          <label for="dpi">Mouse DPI</label>
+          <label for="dpi" data-i18n="calc.dpiLabel">마우스 DPI</label>
           <input type="number" id="dpi" name="dpi" min="100" max="20000" step="1" inputmode="numeric" required aria-describedby="dpi-help">
-          <p id="dpi-help" class="field-help">Whole number from 100 to 20,000.</p>
+          <p id="dpi-help" class="field-help" data-i18n="calc.dpiHelp">100 ~ 20,000 사이의 정수.</p>
         </div>
 
         <div class="field">
-          <label for="sensitivity">Valorant sensitivity</label>
+          <label for="sensitivity" data-i18n="calc.sensLabel">발로란트 감도</label>
           <input type="number" id="sensitivity" name="sensitivity" min="0.001" max="10" step="0.001" inputmode="decimal" required aria-describedby="sensitivity-help">
-          <p id="sensitivity-help" class="field-help">Number greater than 0 and no higher than 10.</p>
+          <p id="sensitivity-help" class="field-help" data-i18n="calc.sensHelp">0보다 크고 10 이하인 숫자.</p>
         </div>
 
         <p id="formError" class="form-error hidden" role="alert"></p>
-        <button class="button button-primary" type="submit">Calculate settings</button>
+        <button class="button button-primary" type="submit" data-i18n="calc.submit">감도 계산하기</button>
       </form>
     </section>
 
     <section id="results" class="panel hidden" aria-live="polite" aria-labelledby="results-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">YOUR CURRENT SETUP</p>
-          <h2 id="results-title">Your results</h2>
+          <p class="eyebrow" data-i18n="results.eyebrow">현재 설정</p>
+          <h2 id="results-title" data-i18n="results.title">계산 결과</h2>
         </div>
-        <p class="privacy-note">Calculated locally</p>
+        <p class="privacy-note" data-i18n="results.privacy">브라우저에서 계산됨</p>
       </div>
 
       <div class="result-grid">
         <article class="result-card result-card-primary">
           <h3>eDPI</h3>
           <p class="metric"><span id="edpi"></span></p>
-          <p>Mouse DPI multiplied by your in-game sensitivity.</p>
+          <p data-i18n="results.edpiDesc">마우스 DPI × 게임 내 감도.</p>
         </article>
         <article class="result-card">
           <h3>cm/360</h3>
           <p class="metric"><span id="cm360"></span> <small>cm</small></p>
-          <p>Approximate mouse travel for one full 360° turn.</p>
+          <p data-i18n="results.cmDesc">한 바퀴(360°) 회전에 필요한 마우스 이동 거리(근사값).</p>
         </article>
       </div>
 
       <article class="exploration-card">
-        <h3>Explore, do not overfit</h3>
-        <p>These are trial points around your current setting, not a promise of a “perfect” sensitivity. Test one value at a time in real matches or practice.</p>
+        <h3 data-i18n="explore.title">주변 값도 시험해 보세요</h3>
+        <p data-i18n="explore.desc">아래 값은 현재 감도의 ±20% 지점입니다. “정답”이 아니라 비교용이니 한 번에 하나씩 연습 모드에서 테스트해 보세요.</p>
         <dl class="range-list">
-          <div><dt>Lower trial</dt><dd id="psaLow"></dd></div>
-          <div><dt>Current value</dt><dd id="psaAverage"></dd></div>
-          <div><dt>Higher trial</dt><dd id="psaHigh"></dd></div>
+          <div><dt data-i18n="explore.low">낮은 값</dt><dd id="psaLow"></dd></div>
+          <div><dt data-i18n="explore.current">현재 값</dt><dd id="psaAverage"></dd></div>
+          <div><dt data-i18n="explore.high">높은 값</dt><dd id="psaHigh"></dd></div>
         </dl>
       </article>
     </section>
 
-    <section class="actions-panel" aria-label="Calculator actions">
-      <button id="randomProBtn" class="button button-secondary" type="button">See a pro setting</button>
+    <section class="actions-panel" aria-label="Calculator actions" data-i18n-aria-label="actions.label">
+      <button id="randomProBtn" class="button button-secondary" type="button" data-i18n="actions.proButton">프로 감도 보기</button>
       <div id="share" class="share-action hidden">
-        <button id="shareBtn" class="button button-secondary" type="button">Copy share link</button>
+        <button id="shareBtn" class="button button-secondary" type="button" data-i18n="actions.shareButton">공유 링크 복사</button>
         <p id="shareCopied" class="share-feedback hidden" role="status"></p>
       </div>
     </section>
 
     <section id="proSens" class="panel hidden" aria-live="polite" aria-labelledby="pro-title">
-      <p class="eyebrow">EXAMPLE SETTING</p>
-      <h2 id="pro-title">A pro player’s setup</h2>
+      <p class="eyebrow" data-i18n="pro.eyebrow">참고용 예시</p>
+      <h2 id="pro-title" data-i18n="pro.title">프로 선수 설정</h2>
       <dl class="pro-list">
-        <div><dt>Player</dt><dd id="proName"></dd></div>
-        <div><dt>DPI</dt><dd id="proDpi"></dd></div>
-        <div><dt>Sensitivity</dt><dd id="proSensitivity"></dd></div>
-        <div><dt>eDPI</dt><dd id="proEdpi"></dd></div>
+        <div><dt data-i18n="pro.player">선수</dt><dd id="proName"></dd></div>
+        <div><dt data-i18n="pro.dpi">DPI</dt><dd id="proDpi"></dd></div>
+        <div><dt data-i18n="pro.sens">감도</dt><dd id="proSensitivity"></dd></div>
+        <div><dt data-i18n="pro.edpi">eDPI</dt><dd id="proEdpi"></dd></div>
       </dl>
-      <p class="fine-print">This is an example for comparison, not a recommendation. Settings can change over time.</p>
+      <p class="fine-print" data-i18n="pro.note">비교용 예시이며 추천이 아닙니다. 선수 설정은 시즌마다 바뀔 수 있습니다.</p>
     </section>
 
     <section id="history" class="panel hidden" aria-labelledby="history-title">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">BROWSER-ONLY STORAGE</p>
-          <h2 id="history-title">Recent calculations</h2>
+          <p class="eyebrow" data-i18n="history.eyebrow">브라우저에만 저장</p>
+          <h2 id="history-title" data-i18n="history.title">최근 계산</h2>
         </div>
-        <button id="clearHistoryBtn" class="button button-text" type="button">Clear history</button>
+        <button id="clearHistoryBtn" class="button button-text" type="button" data-i18n="history.clear">기록 지우기</button>
       </div>
-      <p class="section-intro">The latest 10 calculations are stored only in this browser.</p>
+      <p class="section-intro" data-i18n="history.intro">최근 10개 계산은 이 브라우저에만 저장됩니다.</p>
       <ul id="historyList" class="history-list"></ul>
     </section>
 
+    <section id="converter" class="panel converter-panel" aria-labelledby="converter-title">
+      <p class="eyebrow" data-i18n="converter.eyebrow">게임 간 감도 변환</p>
+      <h2 id="converter-title" data-i18n="converter.title">다른 게임 감도로 바꾸기</h2>
+      <p class="section-intro" data-i18n="converter.intro">같은 손 움직임(cm/360)을 유지하도록 CS2, Apex Legends, 오버워치 2 감도를 계산합니다. DPI는 두 게임에서 동일하다고 가정합니다.</p>
+
+      <form id="converterForm" novalidate>
+        <div class="field">
+          <label for="converterGame" data-i18n="converter.sourceLabel">기준 게임</label>
+          <select id="converterGame" name="game">
+            <option value="valorant">VALORANT</option>
+            <option value="cs2">Counter-Strike 2</option>
+            <option value="apex">Apex Legends</option>
+            <option value="overwatch2">Overwatch 2</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="converterDpi" data-i18n="calc.dpiLabel">마우스 DPI</label>
+            <input type="number" id="converterDpi" name="dpi" min="100" max="20000" step="1" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="converterSens" data-i18n="converter.sensLabel">게임 내 감도</label>
+            <input type="number" id="converterSens" name="sensitivity" min="0.001" max="100" step="0.001" inputmode="decimal" required>
+          </div>
+        </div>
+        <p id="converterError" class="form-error hidden" role="alert"></p>
+        <div class="button-row">
+          <button class="button button-primary" type="submit" data-i18n="converter.submit">변환하기</button>
+          <button id="useCalcBtn" class="button button-secondary" type="button" data-i18n="converter.useCalc">계산기 값 사용</button>
+        </div>
+      </form>
+
+      <div id="converterResults" class="hidden">
+        <div class="section-heading converter-heading">
+          <h3 data-i18n="converter.resultsTitle">같은 cm/360 기준 변환 결과</h3>
+          <p class="privacy-note"><span id="converterCm360"></span> cm/360</p>
+        </div>
+        <div class="table-wrap">
+          <table class="converter-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="converter.colGame">게임</th>
+                <th scope="col" data-i18n="converter.colSens">감도</th>
+                <th scope="col" data-i18n="converter.colEdpi">eDPI</th>
+                <th scope="col" data-i18n="converter.colCm">cm/360</th>
+              </tr>
+            </thead>
+            <tbody id="converterBody"></tbody>
+          </table>
+        </div>
+        <p class="fine-print" data-i18n="converter.note">힙파이어 기준 변환입니다. 조준경(ADS) 배율, 시야각(FOV), 마우스 가속은 반영되지 않으니 인게임에서 한 번 확인하세요. 오버워치 2 감도는 소수점 둘째 자리까지 입력됩니다.</p>
+      </div>
+    </section>
+
     <section class="panel info-panel" aria-labelledby="faq-title">
-      <h2 id="faq-title">What do these numbers mean?</h2>
+      <h2 id="faq-title" data-i18n="faq.title">숫자가 무슨 뜻인가요?</h2>
       <details>
-        <summary>What is eDPI?</summary>
-        <p>Effective DPI is mouse DPI multiplied by in-game sensitivity. It makes two setups easier to compare.</p>
+        <summary data-i18n="faq.q1">eDPI가 뭐예요?</summary>
+        <p data-i18n="faq.a1">eDPI(유효 DPI)는 마우스 DPI × 게임 내 감도입니다. 서로 다른 장비 설정을 같은 기준으로 비교할 수 있게 해 줍니다.</p>
       </details>
       <details>
-        <summary>What is cm/360?</summary>
-        <p>It estimates how many centimetres you move your mouse to rotate 360 degrees in-game. It is useful for comparing physical mouse travel.</p>
+        <summary data-i18n="faq.q2">cm/360은 뭐예요?</summary>
+        <p data-i18n="faq.a2">게임에서 360° 회전에 필요한 마우스 이동 거리(센티미터)입니다. 값이 작을수록 손목을 조금만 움직여도 화면이 빨리 돕니다.</p>
       </details>
       <details>
-        <summary>Are my values sent to a server?</summary>
-        <p>No. This version calculates values in your browser. Recent calculations remain in your browser until you clear them.</p>
+        <summary data-i18n="faq.q3">다른 게임 감도는 어떻게 변환하나요?</summary>
+        <p data-i18n="faq.a3">게임마다 마우스 1카운트당 회전 각도(yaw)가 다릅니다. 발로란트 0.07, CS2·Apex 0.022, 오버워치 2 0.0066을 기준으로, 같은 cm/360이 되도록 감도를 환산합니다. 예: CS2 감도 1.0 = 발로란트 0.314 (같은 DPI).</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q4">제 값이 서버로 전송되나요?</summary>
+        <p data-i18n="faq.a4">아니요. 계산은 브라우저에서 이루어지며, 최근 기록도 직접 지우기 전까지 이 브라우저에만 남습니다.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q5">프로 감도가 정답인가요?</summary>
+        <p data-i18n="faq.a5">아니요. 참고용 예시일 뿐입니다. 손 크기, 마우스 패드, 주 사용 무기에 따라 편한 값은 달라집니다.</p>
       </details>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Made for Valorant players. Calculations run locally in your browser.</p>
+    <p data-i18n="footer.text">발로란트 유저를 위해 만들었습니다. 모든 계산은 브라우저에서 실행됩니다.</p>
   </footer>
 
   <script src="script.js"></script>

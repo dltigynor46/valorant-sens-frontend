@@ -1,50 +1,82 @@
 # Valorant Sensitivity Calculator
 
-A lightweight, privacy-friendly calculator for understanding Valorant mouse settings. It runs entirely in the browser and does not require a backend for its core features.
+발로란트 마우스 감도를 이해하기 위한 가볍고 개인정보 친화적인 계산기입니다.
+모든 계산은 브라우저에서 실행되며, 핵심 기능에 백엔드가 필요하지 않습니다.
 
-## What it does
+**Live:** <https://dltigynor46.github.io/valorant-sens-frontend/>
 
-- Calculates **eDPI** (`DPI × in-game sensitivity`).
-- Calculates approximate **cm/360**, the physical mouse travel required for one 360° turn.
-- Shows a clearly labelled ±20% **trial range** around the current sensitivity. This is for experimentation, not a claim of a “perfect” setting.
-- Stores the latest 10 calculations **only in the current browser**.
-- Generates shareable links with DPI and sensitivity encoded in the URL.
-- Displays a small set of example pro settings for comparison only.
+## 주요 기능
 
-## How calculations work
+- **eDPI** (`DPI × 게임 내 감도`)와 **cm/360**(360° 회전에 필요한 마우스 이동 거리) 계산
+- 현재 감도 주변 **±20% 시험 범위** 표시 — “정답”이 아니라 비교용
+- **한국어 / 영어 UI** — 브라우저 언어 자동 감지, KO·EN 토글, 선택값 `localStorage` 저장
+- **게임 간 감도 변환** — CS2, Apex Legends, Overwatch 2 ↔ VALORANT를 같은 cm/360 기준으로 환산
+- 최근 10개 계산을 **현재 브라우저에만** 저장
+- DPI·감도를 담은 **공유 링크** 생성 (`?dpi=800&sens=0.32&lang=ko`)
+- 참고용 **프로 선수 설정** 예시
 
-The calculator uses the following constants and formulae:
-
-```text
-eDPI = DPI × sensitivity
-cm/360 = (360 / (eDPI × 0.07)) × 2.54
-```
-
-For example, `1600 DPI` and `0.125` sensitivity produces:
+## 계산 방식
 
 ```text
-eDPI:   200.00
-cm/360: 65.31 cm
+eDPI   = DPI × sensitivity
+cm/360 = (360 / (eDPI × yaw)) × 2.54
 ```
 
-The trial range is calculated as 80%, 100%, and 120% of the entered sensitivity. It is a starting point for controlled practice, not a personalised or scientifically validated recommendation.
+`yaw`는 감도 1에서 마우스 1카운트당 회전 각도입니다.
 
-## Run locally
+| 게임 | yaw (°/count) | 비고 |
+| --- | --- | --- |
+| VALORANT | 0.07 | 커뮤니티 측정 |
+| Counter-Strike 2 | 0.022 | 게임 파일 기준 |
+| Apex Legends | 0.022 | CS2와 동일 (커뮤니티 측정) |
+| Overwatch 2 | 0.0066 | 커뮤니티 측정 |
 
-No build step is required.
+같은 DPI에서 감도를 변환하는 식은 `새 감도 = 기존 감도 × (기존 게임 yaw ÷ 새 게임 yaw)` 입니다.
+예: `1600 DPI · 0.125` → eDPI 200.00, cm/360 65.31 cm, CS2 감도 0.398.
 
-1. Clone or download this repository.
-2. Open `index.html` in a modern browser, or serve the directory with any static web server.
-3. Enter your DPI and Valorant sensitivity, then select **Calculate settings**.
+시험 범위는 입력 감도의 80% / 100% / 120%입니다. 개인화된 추천이나 과학적으로 검증된 값이 아니라 통제된 연습을 위한 출발점입니다.
 
-## Deploy
+## 실행
 
-The project can be hosted on any static host, including GitHub Pages, Vercel, or Netlify. Because calculations and history are browser-local, no API key, database, or server environment variable is required.
+빌드 단계가 없습니다.
 
-## Product boundaries
+1. 이 저장소를 클론하거나 내려받습니다.
+2. `index.html`을 최신 브라우저로 열거나, 아무 정적 웹 서버로 디렉터리를 서빙합니다.
+3. DPI와 감도를 입력하고 **감도 계산하기**를 누릅니다.
 
-This repository intentionally does not include advertising, affiliate, or support-link placeholders. Add monetisation only after a real destination, disclosure copy, and useful recommendation criteria are ready.
+## 배포
 
-## Development notes
+GitHub Pages, Vercel, Netlify 등 정적 호스팅이면 어디서든 동작합니다.
+계산과 기록이 브라우저에만 있으므로 API 키·DB·서버 환경 변수가 필요 없습니다.
 
-The current MVP is static-first. A separate FastAPI backend repository exists for future server-side capabilities, but the calculator UI does not depend on it.
+## 검증
+
+```bash
+pip install esprima
+python check_frontend.py
+```
+
+다음을 확인합니다.
+
+- `script.js` 문법 오류 없음 (esprima 파싱)
+- `index.html` 태그 균형
+- 한국어/영어 번역 키 74개가 서로 일치하고 모두 정의됨
+- JS가 참조하는 DOM id가 HTML에 모두 존재
+- 광고/제휴 코드가 포함되지 않음
+
+## 다국어 문구 수정
+
+화면 문구는 `index.html`의 `data-i18n="키"`(또는 `data-i18n-aria-label`)와
+`script.js`의 `I18N.ko` / `I18N.en` 객체로 관리합니다. 두 언어에 같은 키가
+있어야 하며, `python check_frontend.py`가 누락을 잡아 줍니다.
+
+## 제품 원칙
+
+이 저장소는 광고, 제휴, 후원 링크 자리표시자를 의도적으로 넣지 않습니다.
+실제 목적지, 고지 문구, 유용한 추천 기준이 준비된 뒤에만 수익화를 추가하세요.
+
+## 참고
+
+- 변환은 **힙파이어(비조준) 기준**입니다. 조준경(ADS) 배율, FOV, 마우스 가속은 반영되지 않습니다.
+- yaw 값 중 일부는 커뮤니티 측정값이므로 아주 근접한 참고값으로 다뤄 주세요.
+- 현재 MVP는 정적 우선입니다. 향후 서버 기능을 위한 FastAPI 백엔드 저장소가 별도로 있지만, 계산기 UI는 그것에 의존하지 않습니다.
