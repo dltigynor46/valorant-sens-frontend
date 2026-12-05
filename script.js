@@ -202,7 +202,7 @@ let history = [];
 let currentResult = null;
 let converterResult = null;
 let lastErrorKey = null;
-let lastConverterErrorKey = null;
+let lastConverterError = null; // { key, vars } — 언어 전환 시 재번역용
 
 const elements = {
   form: document.getElementById("calculatorForm"),
@@ -296,7 +296,7 @@ function applyLanguage(lang) {
 
   // 동적으로 만들어진 문구 다시 그리기
   if (lastErrorKey) showErrorKey(lastErrorKey);
-  if (lastConverterErrorKey) showConverterError(lastConverterErrorKey);
+  if (lastConverterError) showConverterError(lastConverterError.key, lastConverterError.vars);
   if (currentResult) renderResult(currentResult);
   updateHistoryUI();
   if (converterResult) renderConverter(converterResult);
@@ -538,13 +538,13 @@ function initFromParams() {
 
 /* ------------------------------------------------------------- 변환기 */
 function showConverterError(key, vars) {
-  lastConverterErrorKey = key;
+  lastConverterError = { key: key, vars: vars };
   elements.converterError.textContent = t(key, vars);
   elements.converterError.classList.remove("hidden");
 }
 
 function clearConverterError() {
-  lastConverterErrorKey = null;
+  lastConverterError = null;
   elements.converterError.textContent = "";
   elements.converterError.classList.add("hidden");
 }
