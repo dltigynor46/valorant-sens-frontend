@@ -97,7 +97,7 @@ const I18N = {
     "presets.eyebrow": "공개 설정 참고",
     "presets.title": "프로 선수 감도 프리셋",
     "presets.intro":
-      "이름·팀·역할로 프로 선수를 찾아 내 감도와 비교해 보세요. 카드를 누르면 그 값이 계산기에 바로 들어갑니다.",
+      "이름·팀·역할·지역으로 프로 선수를 찾아 내 감도와 비교해 보세요. 카드를 누르면 그 값이 계산기에 바로 들어가고, '설정 복사'로 DPI·감도를 클립보드에 복사할 수 있습니다.",
     "presets.count": "{count}명",
     "presets.searchLabel": "선수·팀 검색",
     "presets.searchPlaceholder": "예: TenZ, T1, DRX",
@@ -263,7 +263,7 @@ const I18N = {
     "presets.eyebrow": "PUBLIC SETTINGS REFERENCE",
     "presets.title": "Pro player sensitivity presets",
     "presets.intro":
-      "Find pro players by name, team or role and compare them with your sensitivity. Tap a card to load that setting into the calculator.",
+      "Find pro players by name, team, role or region and compare them with your sensitivity. Tap a card to load that setting into the calculator, or use Copy setting to put the DPI and sensitivity on your clipboard.",
     "presets.count": "{count} players",
     "presets.searchLabel": "Search player or team",
     "presets.searchPlaceholder": "e.g. TenZ, T1, DRX",
