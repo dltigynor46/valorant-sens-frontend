@@ -360,4 +360,51 @@ for script in ("pro-presets.js", "script.js", "monetization.config.js", "monetiz
         fail(f"index.html 에 {script} 스크립트가 연결되지 않았습니다")
 print("OK: 수익화 슬롯·스크립트 연결")
 
+# 9) 감도 성향 진단·ADS 감도 계산기 -------------------------------------
+SENS_BAND_IDS = ["veryLow", "low", "mid", "high", "veryHigh"]
+band_block = re.search(r"const SENS_BANDS = \[(.*?)\];", JS, re.DOTALL)
+if not band_block:
+    fail("script.js 에 SENS_BANDS 정의가 없습니다")
+bands = re.findall(
+    r'id: "(\w+)", group: "(\w+)", min: (\d+), max: (Infinity|\d+)',
+    band_block.group(1),
+)
+if [band[0] for band in bands] != SENS_BAND_IDS:
+    fail(f"감도 구간 id 가 예상과 다릅니다: {[band[0] for band in bands]}")
+if {band[1] for band in bands} != {"low", "mid", "high"}:
+    fail(f"감도 구간 그룹이 low/mid/high 가 아닙니다: {bands}")
+previous_max = 0
+for band_id, _group, minimum, maximum in bands:
+    if int(minimum) != previous_max:
+        fail(f"감도 구간이 끊겼거나 겹칩니다: {band_id} min={minimum} (이전 max={previous_max})")
+    previous_max = None if maximum == "Infinity" else int(maximum)
+if previous_max is not None:
+    fail("마지막 감도 구간의 max 는 Infinity 여야 합니다")
+for band_id in SENS_BAND_IDS:
+    for suffix in ("name", "advice"):
+        key = f"band.{band_id}.{suffix}"
+        if key not in lang_keys["ko"]:
+            fail(f"감도 구간 문구가 없습니다: {key}")
+for key in ("band.groupLow", "band.groupMid", "band.groupHigh", "diagnosis.compare", "diagnosis.range"):
+    if key not in lang_keys["ko"]:
+        fail(f"감도 진단 i18n 키가 없습니다: {key}")
+if "function diagnoseEdpi" not in JS or "function proMedianEdpi" not in JS:
+    fail("감도 진단 함수(diagnoseEdpi / proMedianEdpi)가 없습니다")
+
+scope_block = re.search(r"const SCOPE_ZOOMS = \[([^\]]+)\]", JS)
+if not scope_block:
+    fail("SCOPE_ZOOMS 정의가 없습니다")
+zooms = [part.strip() for part in scope_block.group(1).split(",") if part.strip()]
+if zooms != ["1.25", "1.5", "2.5", "4", "5"]:
+    fail(f"스코프 배율 목록이 예상과 다릅니다: {zooms}")
+for key in ("ads.submit", "ads.colScope", "ads.colIdeal", "ads.errMultiplier", "ads.baseSummary"):
+    if key not in lang_keys["ko"]:
+        fail(f"ADS 계산 i18n 키가 없습니다: {key}")
+for element_id in ("adsForm", "adsMultiplier", "adsResults", "adsBody", "presetTeam", "bandName"):
+    if f'id="{element_id}"' not in HTML:
+        fail(f"index.html 에 #{element_id} 가 없습니다")
+if "function calculateAds" not in JS or "function renderDiagnosis" not in JS:
+    fail("ADS/감도 진단 렌더링 함수가 없습니다")
+print("OK: 감도 구간 5단계·ADS 계산기·팀 필터")
+
 print("\nALL CHECKS PASSED")

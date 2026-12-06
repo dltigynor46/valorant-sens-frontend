@@ -540,7 +540,7 @@ select:focus {
 /* ---------------------------------------------------- 프로 감도 프리셋 */
 .preset-controls {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
   gap: 0.75rem;
   margin: 1rem 0 1.25rem;
 }
@@ -677,6 +677,27 @@ select:focus {
   margin-top: auto;
 }
 
+.preset-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+}
+
+.preset-actions .preset-apply {
+  width: auto;
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+
+.preset-copy {
+  flex: none;
+  color: #124d8a;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
 .empty-state {
   padding: 1rem;
   border-radius: 10px;
@@ -730,5 +751,138 @@ select:focus {
 
   .preset-stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------------------------------------------------- 감도 성향 진단 */
+.diagnosis-card {
+  margin-top: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.diagnosis-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.diagnosis-head .eyebrow {
+  margin-bottom: 0.2rem;
+}
+
+.diagnosis-head h3 {
+  margin-bottom: 0;
+}
+
+.band-badge {
+  flex: none;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.band-low {
+  color: #124d8a;
+  background: #e3efff;
+}
+
+.band-mid {
+  color: #14603f;
+  background: #dff5e9;
+}
+
+.band-high {
+  color: #a11d3b;
+  background: #ffe4ea;
+}
+
+.diagnosis-band {
+  margin: 0.8rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.diagnosis-band strong {
+  font-size: 1.1rem;
+}
+
+.diagnosis-range {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnosis-advice {
+  margin: 0;
+  color: #3d4b61;
+  font-size: 0.92rem;
+}
+
+.band-scale {
+  margin-top: 0.95rem;
+}
+
+.band-scale-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #267db7 0%, #1f9d6b 45%, #ef476f 100%);
+}
+
+.band-scale-marker {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 1px 4px rgba(23, 32, 51, 0.4);
+  transform: translate(-50%, -50%);
+}
+
+.band-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.diagnosis-compare {
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------- ADS 감도 */
+.ads-panel .field-help {
+  font-size: 0.78rem;
+}
+
+.ads-panel .table-wrap {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .preset-actions {
+    flex-wrap: wrap;
+  }
+
+  .diagnosis-head {
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 760px) {
+  .preset-controls {
+    grid-template-columns: 1fr 1fr;
   }
 }

@@ -34,11 +34,31 @@ const GAMES = {
   overwatch2: { name: "Overwatch 2", yaw: 0.0066, decimals: 2, maxSens: 100 },
 };
 
+/* eDPI 구간별 성향 진단.
+ * 발로란트 프로 선수 대부분은 eDPI 200~320 구간에 있고, 280을 전후로
+ * "저감도 / 중감도 / 고감도"를 나눠 이야기합니다. 5개 세부 구간을 두고
+ * 화면에는 저·중·고 3개 그룹으로 묶어 보여 줍니다. */
+const SENS_BANDS = [
+  { id: "veryLow", group: "low", min: 0, max: 180 },
+  { id: "low", group: "low", min: 180, max: 280 },
+  { id: "mid", group: "mid", min: 280, max: 400 },
+  { id: "high", group: "high", min: 400, max: 600 },
+  { id: "veryHigh", group: "high", min: 600, max: Infinity },
+];
+
+const BAND_GROUP_KEYS = { low: "band.groupLow", mid: "band.groupMid", high: "band.groupHigh" };
+const BAND_GROUP_CLASSES = { low: "band-low", mid: "band-mid", high: "band-high" };
+
+/* 발로란트 주요 조준경 배율. 권장 배율은 화면에서 느끼는 감도를 유지하는
+ * 근사값(1/배율)입니다. */
+const SCOPE_ZOOMS = [1.25, 1.5, 2.5, 4, 5];
+const BAND_SCALE_MAX = 600;
+
 const I18N = {
   ko: {
-    "meta.title": "발로란트 감도 계산기 | eDPI · cm/360 · 프로 감도",
+    "meta.title": "발로란트 감도 계산기 | eDPI · cm/360 · 감도 성향",
     "meta.description":
-      "발로란트 eDPI와 cm/360을 브라우저에서 바로 계산하고, CS2·Apex·오버워치 2 감도로 변환하세요. TenZ, aspas, Demon1 등 프로 선수 34명의 감도 프리셋도 비교할 수 있습니다.",
+      "발로란트 감도 계산기 — eDPI·cm/360 계산, 저감도/중감도/고감도 성향 진단, 스코프(ADS) 감도 계산, CS2·Apex·오버워치 2 변환, 프로 선수 34명 프리셋 검색·팀 필터·설정 복사까지.",
     "lang.label": "언어 변경",
     "header.eyebrow": "로컬 계산 · 개인정보 보호",
     "header.title": "발로란트 감도 계산기",
@@ -88,6 +108,52 @@ const I18N = {
     "presets.empty": "조건에 맞는 선수가 없습니다. 검색어나 필터를 바꿔 보세요.",
     "presets.note":
       "공개 프로 설정 트래커(valorantcrosshair.cc, valdb.gg 등) 기준이며 시즌마다 바뀔 수 있습니다. 추천이 아닌 비교용입니다.",
+    "presets.teamLabel": "팀",
+    "presets.allTeams": "전체 팀",
+    "presets.copy": "설정 복사",
+    "presets.copied": "복사됨",
+    "presets.copyText": "{name} ({team}) — {dpi} DPI · 감도 {sens} · eDPI {edpi}",
+    "diagnosis.eyebrow": "감도 성향",
+    "diagnosis.title": "내 감도는 어느 구간일까요?",
+    "diagnosis.range": "{min}–{max} eDPI",
+    "diagnosis.rangePlus": "{min} eDPI 이상",
+    "diagnosis.compare": "프로 {count}명 중앙값 eDPI {median}보다 {delta} {direction}",
+    "diagnosis.higher": "높습니다",
+    "diagnosis.lower": "낮습니다",
+    "band.groupLow": "저감도",
+    "band.groupMid": "중감도",
+    "band.groupHigh": "고감도",
+    "band.veryLow.name": "초저감도 · 팔 조준형",
+    "band.veryLow.advice": "마우스를 넓게 움직이는 팔·어깨 조준에 가깝습니다. 정밀한 헤드샷과 안정적인 트래킹에 유리하지만 넓은 마우스 패드와 팔 공간이 필요합니다.",
+    "band.low.name": "저감도 · 정밀 조준형",
+    "band.low.advice": "손목과 팔을 함께 쓰는 안정적인 구간입니다. 원거리 정확도가 좋고, 빠른 180도 전환에는 연습이 필요합니다.",
+    "band.mid.name": "중감도 · 균형형",
+    "band.mid.advice": "프로 선수 다수가 쓰는 균형 구간입니다. 근거리 플릭과 원거리 정밀 조준을 모두 무난하게 커버합니다.",
+    "band.high.name": "고감도 · 손목 플릭형",
+    "band.high.advice": "손목 위주의 빠른 플릭에 유리합니다. 작은 움직임으로 크게 돌 수 있지만 미세 조정이 어려우면 조준이 흔들릴 수 있습니다.",
+    "band.veryHigh.name": "초고감도 · 스피드형",
+    "band.veryHigh.advice": "매우 빠른 전환과 근접전에 강하지만 정밀 조준 난이도가 높습니다. 감도를 조금씩 낮춰 가며 테스트해 보세요.",
+    "ads.eyebrow": "스코프 감도",
+    "ads.title": "스코프(ADS) 감도 계산",
+    "ads.intro":
+      "발로란트는 게임 내 ADS 배율 하나로 모든 조준경 감도가 정해집니다. 현재 감도와 ADS 배율을 넣으면 스코프 배율별 권장 감도·eDPI·cm/360을 보여 줍니다.",
+    "ads.multiplierLabel": "ADS 배율",
+    "ads.multiplierHelp": "게임 설정의 ADS 배율 (기본 1.0, 보통 0.8~1.2)",
+    "ads.submit": "스코프 감도 계산",
+    "ads.useCalc": "계산기 값 사용",
+    "ads.resultsTitle": "스코프 배율별 권장 감도",
+    "ads.colScope": "스코프",
+    "ads.colSens": "권장 스코프 감도",
+    "ads.colEdpi": "스코프 eDPI",
+    "ads.colCm": "cm/360",
+    "ads.colIdeal": "권장 ADS 배율",
+    "ads.zoom": "{zoom}×",
+    "ads.baseSummary": "현재 배율 {multiplier} · 스코프 감도 {sens} · eDPI {edpi}",
+    "ads.note":
+      "스코프 감도는 기본 감도 × ADS 배율입니다. '권장 ADS 배율'은 화면에서 느끼는 감도를 유지하기 위한 1/배율 근사값으로 참고용입니다. 무기별 배율·FOV 차이는 인게임에서 확인하세요.",
+    "ads.errDpi": "DPI는 100 ~ 20,000 사이의 정수여야 합니다.",
+    "ads.errSens": "감도는 0보다 크고 10 이하여야 합니다.",
+    "ads.errMultiplier": "ADS 배율은 0.1 ~ 2.0 사이여야 합니다.",
     "presets.apply": "이 값으로 계산",
     "role.duelist": "타격대",
     "role.initiator": "척후대",
@@ -144,15 +210,21 @@ const I18N = {
     "faq.q5": "프로 감도가 정답인가요?",
     "faq.a5":
       "아니요. 참고용 예시일 뿐입니다. 손 크기, 마우스 패드, 주 사용 무기에 따라 편한 값은 달라집니다.",
+    "faq.q6": "내 감도가 저감도인지 고감도인지 어떻게 알 수 있나요?",
+    "faq.a6":
+      "eDPI(마우스 DPI × 게임 내 감도)로 구간을 나눠 참고합니다. 발로란트 기준으로 대략 280 미만은 저감도, 280~399는 중감도, 400 이상은 고감도로 볼 수 있습니다. 계산기에 값을 넣으면 성향 구간과 cm/360, 프로 선수 중앙값과의 차이를 함께 보여 줍니다.",
+    "faq.q7": "스코프(ADS) 감도는 어떻게 계산하나요?",
+    "faq.a7":
+      "발로란트는 게임 내 ADS 배율 하나가 모든 조준경에 적용됩니다. 스코프 감도 = 기본 감도 × ADS 배율이고, 스코프 eDPI = DPI × 스코프 감도입니다. ADS 감도 계산기에서 배율별 권장 감도와 cm/360, 화면 감도를 유지하는 참고 배율(1/배율)을 확인할 수 있습니다.",
     "footer.text": "발로란트 유저를 위해 만들었습니다. 모든 계산은 브라우저에서 실행됩니다.",
     "err.numeric": "DPI와 감도를 숫자로 입력해 주세요.",
     "err.dpi": "DPI는 100 ~ 20,000 사이의 정수여야 합니다.",
     "err.sens": "감도는 0보다 크고 10 이하여야 합니다.",
   },
   en: {
-    "meta.title": "Valorant Sensitivity Calculator | eDPI, cm/360 & pro presets",
+    "meta.title": "Valorant Sensitivity Calculator | eDPI, cm/360 & sensitivity profile",
     "meta.description":
-      "Calculate your Valorant eDPI and cm/360 locally in your browser, convert your sensitivity to CS2, Apex Legends and Overwatch 2, and compare 34 pro player presets.",
+      "Calculate Valorant eDPI and cm/360 locally, diagnose low, medium or high sensitivity, estimate scope (ADS) sensitivity, convert to CS2, Apex Legends and Overwatch 2, and compare 34 pro presets with team filters and one-click copy.",
     "lang.label": "Change language",
     "header.eyebrow": "LOCAL, PRIVATE CALCULATION",
     "header.title": "Valorant Sensitivity Calculator",
@@ -202,6 +274,52 @@ const I18N = {
     "presets.empty": "No players match these filters. Try a different name or filter.",
     "presets.note":
       "Based on public pro-settings trackers (valorantcrosshair.cc, valdb.gg and others). Settings change with patches and seasons; use them for comparison, not as a recommendation.",
+    "presets.teamLabel": "Team",
+    "presets.allTeams": "All teams",
+    "presets.copy": "Copy setting",
+    "presets.copied": "Copied",
+    "presets.copyText": "{name} ({team}) — {dpi} DPI · {sens} sens · {edpi} eDPI",
+    "diagnosis.eyebrow": "SENSITIVITY PROFILE",
+    "diagnosis.title": "Which range is my sensitivity in?",
+    "diagnosis.range": "{min}–{max} eDPI",
+    "diagnosis.rangePlus": "{min}+ eDPI",
+    "diagnosis.compare": "That is {delta} {direction} the pro median of {median} eDPI ({count} players).",
+    "diagnosis.higher": "higher than",
+    "diagnosis.lower": "lower than",
+    "band.groupLow": "Low sensitivity",
+    "band.groupMid": "Medium sensitivity",
+    "band.groupHigh": "High sensitivity",
+    "band.veryLow.name": "Very low · arm aiming",
+    "band.veryLow.advice": "Closer to arm and shoulder aiming with wide mouse movement. Great for precise headshots and steady tracking, but you need a large pad and desk space.",
+    "band.low.name": "Low · precision",
+    "band.low.advice": "A stable range that uses wrist and arm together. Strong at long range; fast 180° turns need practice.",
+    "band.mid.name": "Medium · balanced",
+    "band.mid.advice": "The balanced range most pros use. It covers close-range flicks and long-range precision without leaning to an extreme.",
+    "band.high.name": "High · wrist flicks",
+    "band.high.advice": "Good for quick wrist flicks. Small movements turn far, but micro-adjustments become harder if you have not built the control yet.",
+    "band.veryHigh.name": "Very high · speed",
+    "band.veryHigh.advice": "Fast turns and close fights, but precision is harder. Try lowering it step by step instead of copying a number.",
+    "ads.eyebrow": "SCOPED SENSITIVITY",
+    "ads.title": "Scope (ADS) sensitivity calculator",
+    "ads.intro":
+      "Valorant uses a single ADS multiplier for every scope. Enter your sensitivity and multiplier to see the suggested sensitivity, eDPI and cm/360 for each scope zoom.",
+    "ads.multiplierLabel": "ADS multiplier",
+    "ads.multiplierHelp": "In-game ADS multiplier (default 1.0, usually 0.8–1.2)",
+    "ads.submit": "Calculate scoped sensitivity",
+    "ads.useCalc": "Use calculator values",
+    "ads.resultsTitle": "Suggested sensitivity per scope",
+    "ads.colScope": "Scope",
+    "ads.colSens": "Scoped sensitivity",
+    "ads.colEdpi": "Scoped eDPI",
+    "ads.colCm": "cm/360",
+    "ads.colIdeal": "Suggested ADS multiplier",
+    "ads.zoom": "{zoom}×",
+    "ads.baseSummary": "Current multiplier {multiplier} · scoped {sens} · eDPI {edpi}",
+    "ads.note":
+      "Scoped sensitivity = base sensitivity × ADS multiplier. The suggested multiplier is a 1/zoom approximation for keeping the same on-screen feel, for reference only. Verify each weapon's zoom and FOV in game.",
+    "ads.errDpi": "DPI must be a whole number between 100 and 20,000.",
+    "ads.errSens": "Sensitivity must be greater than 0 and no higher than 10.",
+    "ads.errMultiplier": "ADS multiplier must be between 0.1 and 2.0.",
     "presets.apply": "Use this setting",
     "role.duelist": "Duelist",
     "role.initiator": "Initiator",
@@ -255,6 +373,12 @@ const I18N = {
     "faq.a4": "No. Everything is calculated in your browser, and history stays here until you clear it.",
     "faq.q5": "Is a pro setting the right answer?",
     "faq.a5": "No. It is an example for comparison. Hand size, mousepad and main weapon all change what feels comfortable.",
+    "faq.q6": "How do I know if my sensitivity is low or high?",
+    "faq.a6":
+      "Players compare eDPI (mouse DPI × in-game sensitivity). For Valorant, roughly below 280 is low, 280–399 is medium and 400 or more is high. The calculator shows your band, cm/360 and how far you are from the pro median.",
+    "faq.q7": "How is scope (ADS) sensitivity calculated?",
+    "faq.a7":
+      "Valorant applies one in-game ADS multiplier to every scope. Scoped sensitivity = base sensitivity × ADS multiplier, and scoped eDPI = DPI × scoped sensitivity. The ADS calculator lists suggested scoped sensitivity, cm/360 and the 1/zoom multiplier that keeps the same on-screen feel.",
     "footer.text": "Made for Valorant players. Calculations run locally in your browser.",
     "err.numeric": "Enter a numeric DPI and Valorant sensitivity.",
     "err.dpi": "DPI must be a whole number between 100 and 20,000.",
@@ -266,8 +390,10 @@ let currentLang = "ko";
 let history = [];
 let currentResult = null;
 let converterResult = null;
+let adsResult = null;
 let lastErrorKey = null;
 let lastConverterError = null; // { key, vars } — 언어 전환 시 재번역용
+let lastAdsError = null;
 
 const elements = {
   form: document.getElementById("calculatorForm"),
@@ -304,10 +430,26 @@ const elements = {
   useCalcButton: document.getElementById("useCalcBtn"),
   presetList: document.getElementById("presetList"),
   presetSearch: document.getElementById("presetSearch"),
+  presetTeam: document.getElementById("presetTeam"),
   presetRole: document.getElementById("presetRole"),
   presetRegion: document.getElementById("presetRegion"),
   presetEmpty: document.getElementById("presetEmpty"),
   presetCount: document.getElementById("presetCount"),
+  bandGroup: document.getElementById("bandGroup"),
+  bandName: document.getElementById("bandName"),
+  bandRange: document.getElementById("bandRange"),
+  bandAdvice: document.getElementById("bandAdvice"),
+  bandMarker: document.getElementById("bandMarker"),
+  bandCompare: document.getElementById("bandCompare"),
+  adsForm: document.getElementById("adsForm"),
+  adsDpi: document.getElementById("adsDpi"),
+  adsSens: document.getElementById("adsSens"),
+  adsMultiplier: document.getElementById("adsMultiplier"),
+  adsError: document.getElementById("adsError"),
+  adsResults: document.getElementById("adsResults"),
+  adsBody: document.getElementById("adsBody"),
+  adsBaseSummary: document.getElementById("adsBaseSummary"),
+  adsUseCalcButton: document.getElementById("adsUseCalcBtn"),
   metaDescription: document.querySelector('meta[name="description"]'),
   ogTitle: document.querySelector('meta[property="og:title"]'),
   ogDescription: document.querySelector('meta[property="og:description"]'),
@@ -371,9 +513,11 @@ function applyLanguage(lang) {
   renderPresets();
   if (lastErrorKey) showErrorKey(lastErrorKey);
   if (lastConverterError) showConverterError(lastConverterError.key, lastConverterError.vars);
+  if (lastAdsError) showAdsError(lastAdsError.key, lastAdsError.vars);
   if (currentResult) renderResult(currentResult);
   updateHistoryUI();
   if (converterResult) renderConverter(converterResult);
+  if (adsResult) renderAds(adsResult);
   updateShareFeedback();
 }
 
@@ -399,6 +543,56 @@ function calculateMetrics(dpi, sensitivity) {
     psaAverage: sensitivity,
     psaHigh: sensitivity * 1.2,
   };
+}
+
+/* ---------------------------------------------------- 감도 성향 진단 */
+function diagnoseEdpi(edpi) {
+  const value = Number(edpi);
+  if (!Number.isFinite(value) || value <= 0) return SENS_BANDS[SENS_BANDS.length - 1];
+  return SENS_BANDS.find((band) => value < band.max) || SENS_BANDS[SENS_BANDS.length - 1];
+}
+
+function proMedianEdpi() {
+  const values = PRO_PLAYERS.map((preset) => preset.dpi * preset.sensitivity).sort((a, b) => a - b);
+  if (!values.length) return 0;
+  const middle = Math.floor(values.length / 2);
+  return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+}
+
+function bandRangeLabel(band) {
+  if (band.max === Infinity) return t("diagnosis.rangePlus", { min: band.min });
+  return t("diagnosis.range", { min: band.min, max: band.max - 1 });
+}
+
+function renderDiagnosis(result) {
+  if (!elements.bandName || !elements.bandGroup || !result) return;
+
+  const band = diagnoseEdpi(result.edpi);
+  elements.bandGroup.textContent = t(BAND_GROUP_KEYS[band.group]);
+  elements.bandGroup.className = "band-badge " + BAND_GROUP_CLASSES[band.group];
+  elements.bandName.textContent = t("band." + band.id + ".name");
+  elements.bandRange.textContent = bandRangeLabel(band);
+  elements.bandAdvice.textContent = t("band." + band.id + ".advice");
+
+  if (elements.bandMarker) {
+    const ratio = Math.min(Math.max(result.edpi / BAND_SCALE_MAX, 0), 1);
+    elements.bandMarker.style.left = (ratio * 100).toFixed(2) + "%";
+  }
+
+  if (elements.bandCompare) {
+    const median = proMedianEdpi();
+    if (median > 0) {
+      const delta = ((result.edpi - median) / median) * 100;
+      elements.bandCompare.textContent = t("diagnosis.compare", {
+        count: PRO_PLAYERS.length,
+        median: formatNumber(median, 0),
+        delta: (delta >= 0 ? "+" : "-") + Math.abs(delta).toFixed(0) + "%",
+        direction: t(delta >= 0 ? "diagnosis.higher" : "diagnosis.lower"),
+      });
+    } else {
+      elements.bandCompare.textContent = "";
+    }
+  }
 }
 
 function cm360For(dpi, sensitivity, yaw) {
@@ -532,6 +726,7 @@ function renderResult(result) {
   elements.psaHigh.textContent = formatNumber(result.psaHigh, 3);
   elements.results.classList.remove("hidden");
   elements.share.classList.remove("hidden");
+  renderDiagnosis(result);
 }
 
 function calculate({ saveHistory: shouldSaveHistory = true } = {}) {
@@ -575,8 +770,27 @@ function presetCm360(preset) {
 function fillPresetFilters() {
   if (!elements.presetRole || !elements.presetRegion) return;
 
+  const selectedTeam = elements.presetTeam ? elements.presetTeam.value || "all" : "all";
   const selectedRole = elements.presetRole.value || "all";
   const selectedRegion = elements.presetRegion.value || "all";
+
+  if (elements.presetTeam) {
+    const teams = Array.from(new Set(PRO_PLAYERS.map((preset) => preset.team))).sort((a, b) =>
+      a.localeCompare(b, currentLang === "ko" ? "ko" : "en")
+    );
+    elements.presetTeam.textContent = "";
+    const allTeams = document.createElement("option");
+    allTeams.value = "all";
+    allTeams.textContent = t("presets.allTeams");
+    elements.presetTeam.appendChild(allTeams);
+    teams.forEach((team) => {
+      const option = document.createElement("option");
+      option.value = team;
+      option.textContent = team;
+      elements.presetTeam.appendChild(option);
+    });
+    elements.presetTeam.value = teams.indexOf(selectedTeam) >= 0 ? selectedTeam : "all";
+  }
 
   elements.presetRole.textContent = "";
   const allRoles = document.createElement("option");
@@ -621,6 +835,8 @@ function presetMatches(preset) {
   }
   const role = elements.presetRole ? elements.presetRole.value : "all";
   if (role !== "all" && preset.role !== role) return false;
+  const team = elements.presetTeam ? elements.presetTeam.value : "all";
+  if (team !== "all" && preset.team !== team) return false;
   const region = elements.presetRegion ? elements.presetRegion.value : "all";
   if (region !== "all" && preset.region !== region) return false;
   return true;
@@ -682,9 +898,21 @@ function renderPresets() {
     apply.setAttribute("aria-label", preset.name + " — " + t("presets.apply"));
     apply.addEventListener("click", () => applyPreset(preset));
 
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "button button-text preset-copy";
+    copy.textContent = t("presets.copy");
+    copy.setAttribute("aria-label", preset.name + " — " + t("presets.copy"));
+    copy.addEventListener("click", () => copyPreset(preset, copy));
+
+    const actions = document.createElement("div");
+    actions.className = "preset-actions";
+    actions.appendChild(apply);
+    actions.appendChild(copy);
+
     card.appendChild(head);
     card.appendChild(stats);
-    card.appendChild(apply);
+    card.appendChild(actions);
     elements.presetList.appendChild(card);
   });
 
@@ -710,9 +938,37 @@ function applyPreset(preset) {
     convert();
   }
 
+  if (elements.adsDpi && elements.adsSens) {
+    elements.adsDpi.value = String(preset.dpi);
+    elements.adsSens.value = String(preset.sensitivity);
+    clearAdsError();
+    calculateAds();
+  }
+
   if (elements.results) {
     elements.results.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+}
+
+async function copyPreset(preset, button) {
+  const text = t("presets.copyText", {
+    name: preset.name,
+    team: preset.team,
+    dpi: preset.dpi,
+    sens: formatNumber(preset.sensitivity, 3),
+    edpi: formatNumber(preset.dpi * preset.sensitivity, 1),
+  });
+  const original = t("presets.copy");
+
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = t("presets.copied");
+  } catch (error) {
+    button.textContent = text;
+  }
+  window.setTimeout(() => {
+    button.textContent = original;
+  }, 1600);
 }
 
 /* --------------------------------------------------------------- 공유 */
@@ -879,6 +1135,125 @@ function useCalculatorValues() {
   clearConverterError();
 }
 
+/* ------------------------------------------------------- 스코프(ADS) 감도 */
+function showAdsError(key, vars) {
+  lastAdsError = { key: key, vars: vars };
+  elements.adsError.textContent = t(key, vars);
+  elements.adsError.classList.remove("hidden");
+}
+
+function clearAdsError() {
+  lastAdsError = null;
+  if (!elements.adsError) return;
+  elements.adsError.textContent = "";
+  elements.adsError.classList.add("hidden");
+}
+
+function readAdsInput() {
+  if (!elements.adsDpi || !elements.adsSens || !elements.adsMultiplier) return null;
+
+  const dpi = Number(elements.adsDpi.value);
+  const sensitivity = Number(elements.adsSens.value);
+  const multiplier = Number(elements.adsMultiplier.value);
+
+  if (!Number.isInteger(dpi) || dpi < 100 || dpi > 20000) {
+    showAdsError("ads.errDpi");
+    return null;
+  }
+  if (!Number.isFinite(sensitivity) || sensitivity <= 0 || sensitivity > 10) {
+    showAdsError("ads.errSens");
+    return null;
+  }
+  if (!Number.isFinite(multiplier) || multiplier < 0.1 || multiplier > 2) {
+    showAdsError("ads.errMultiplier");
+    return null;
+  }
+
+  clearAdsError();
+  return { dpi, sensitivity, multiplier };
+}
+
+/* 화면에서 느끼는 감도를 유지하는 1/배율 기준 행과,
+ * 현재 ADS 배율을 적용했을 때의 스코프 감도를 함께 돌려줍니다. */
+function calculateAdsRows(dpi, sensitivity) {
+  return SCOPE_ZOOMS.map((zoom) => {
+    const idealMultiplier = 1 / zoom;
+    const scopedSensitivity = sensitivity * idealMultiplier;
+    return {
+      zoom,
+      idealMultiplier,
+      sensitivity: scopedSensitivity,
+      edpi: dpi * scopedSensitivity,
+      cm360: cm360For(dpi, scopedSensitivity, VALORANT_YAW),
+    };
+  });
+}
+
+function renderAds(result) {
+  if (!elements.adsBody) return;
+  elements.adsBody.replaceChildren();
+
+  result.rows.forEach((row) => {
+    const tr = document.createElement("tr");
+    if (Math.abs(row.idealMultiplier - result.multiplier) < 0.05) {
+      tr.classList.add("is-source");
+    }
+
+    const zoomCell = document.createElement("th");
+    zoomCell.scope = "row";
+    zoomCell.textContent = t("ads.zoom", { zoom: row.zoom });
+
+    const multiplierCell = document.createElement("td");
+    multiplierCell.textContent = formatNumber(row.idealMultiplier, 2);
+
+    const sensCell = document.createElement("td");
+    sensCell.textContent = formatNumber(row.sensitivity, 3);
+
+    const edpiCell = document.createElement("td");
+    edpiCell.textContent = formatNumber(row.edpi, 1);
+
+    const cmCell = document.createElement("td");
+    cmCell.textContent = formatNumber(row.cm360, 1);
+
+    tr.append(zoomCell, sensCell, edpiCell, cmCell, multiplierCell);
+    elements.adsBody.appendChild(tr);
+  });
+
+  const scopedSensitivity = result.sensitivity * result.multiplier;
+  elements.adsBaseSummary.textContent = t("ads.baseSummary", {
+    multiplier: formatNumber(result.multiplier, 2),
+    sens: formatNumber(scopedSensitivity, 3),
+    edpi: formatNumber(result.dpi * scopedSensitivity, 1),
+  });
+  elements.adsResults.classList.remove("hidden");
+}
+
+function calculateAds() {
+  const input = readAdsInput();
+  if (!input) return false;
+
+  const rows = calculateAdsRows(input.dpi, input.sensitivity);
+  adsResult = {
+    dpi: input.dpi,
+    sensitivity: input.sensitivity,
+    multiplier: input.multiplier,
+    rows,
+  };
+  renderAds(adsResult);
+  return true;
+}
+
+function useCalculatorValuesForAds() {
+  if (!elements.adsDpi || !elements.adsSens) return;
+  const dpi = elements.dpi.value.trim();
+  const sensitivity = elements.sensitivity.value.trim();
+  if (dpi) elements.adsDpi.value = dpi;
+  if (sensitivity) elements.adsSens.value = sensitivity;
+  if (!elements.adsMultiplier.value) elements.adsMultiplier.value = "1";
+  clearAdsError();
+  calculateAds();
+}
+
 /* --------------------------------------------------------------- 이벤트 */
 elements.form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -911,8 +1286,20 @@ elements.converterSens.addEventListener("input", clearConverterError);
 
 if (elements.presetSearch) {
   elements.presetSearch.addEventListener("input", renderPresets);
+  if (elements.presetTeam) elements.presetTeam.addEventListener("change", renderPresets);
   elements.presetRole.addEventListener("change", renderPresets);
   elements.presetRegion.addEventListener("change", renderPresets);
+}
+
+if (elements.adsForm) {
+  elements.adsForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    calculateAds();
+  });
+  elements.adsDpi.addEventListener("input", clearAdsError);
+  elements.adsSens.addEventListener("input", clearAdsError);
+  elements.adsMultiplier.addEventListener("input", clearAdsError);
+  elements.adsUseCalcButton.addEventListener("click", useCalculatorValuesForAds);
 }
 
 /* --------------------------------------------------------------- 초기화 */
@@ -929,3 +1316,13 @@ if (currentResult) {
   if (!elements.converterSens.value) elements.converterSens.value = "0.320";
 }
 convert();
+
+// ADS 계산기 기본값: 같은 값으로 바로 계산해 둔다 (빈 화면 방지)
+if (elements.adsDpi && elements.adsSens) {
+  const baseDpi = elements.dpi.value.trim() || "800";
+  const baseSens = elements.sensitivity.value.trim() || "0.320";
+  elements.adsDpi.value = baseDpi;
+  elements.adsSens.value = baseSens;
+  if (!elements.adsMultiplier.value) elements.adsMultiplier.value = "1";
+  calculateAds();
+}

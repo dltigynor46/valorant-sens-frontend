@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="발로란트 eDPI와 cm/360을 브라우저에서 바로 계산하고, CS2·Apex·오버워치 2 감도로 변환하세요. TenZ, aspas, Demon1 등 프로 선수 34명의 감도 프리셋도 비교할 수 있습니다.">
+  <meta name="description" content="발로란트 감도 계산기 — eDPI·cm/360 계산, 저감도/중감도/고감도 성향 진단, 스코프(ADS) 감도 계산, CS2·Apex·오버워치 2 변환, 프로 선수 34명 프리셋 검색·팀 필터·설정 복사까지.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#0f1923">
   <link rel="canonical" href="https://dltigynor46.github.io/valorant-sens-frontend/">
@@ -12,13 +12,13 @@
   <meta property="og:site_name" content="발로란트 감도 계산기">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:title" content="발로란트 감도 계산기 | eDPI · cm/360 · 프로 감도">
-  <meta property="og:description" content="발로란트 감도를 eDPI·cm/360으로 계산하고 CS2, Apex Legends, 오버워치 2 감도로 변환하세요. 프로 선수 34명의 감도 프리셋과 비교할 수 있습니다. 계산은 브라우저에서만.">
+  <meta property="og:title" content="발로란트 감도 계산기 | eDPI · cm/360 · 감도 성향">
+  <meta property="og:description" content="발로란트 감도를 eDPI·cm/360으로 계산하고 저감도/중감도/고감도 성향을 진단하세요. 스코프(ADS) 감도, CS2·Apex·오버워치 2 변환, 프로 선수 34명 프리셋 제공. 계산은 브라우저에서만.">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="발로란트 감도 계산기 | eDPI · cm/360 · 프로 감도">
-  <meta name="twitter:description" content="eDPI·cm/360 계산, 게임 간 감도 변환, 프로 선수 34명 감도 프리셋. 모든 계산은 브라우저에서.">
-  <title>발로란트 감도 계산기 | eDPI · cm/360 · 프로 감도</title>
-  <link rel="stylesheet" href="styles.css?v=2026-12-05b">
+  <meta name="twitter:title" content="발로란트 감도 계산기 | eDPI · cm/360 · 감도 성향">
+  <meta name="twitter:description" content="eDPI·cm/360 계산, 감도 성향 진단, 스코프(ADS) 감도, 게임 간 변환, 프로 선수 34명 프리셋. 모든 계산은 브라우저에서.">
+  <title>발로란트 감도 계산기 | eDPI · cm/360 · 감도 성향</title>
+  <link rel="stylesheet" href="styles.css?v=2026-12-06a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,8 +37,10 @@
         "featureList": [
           "발로란트 eDPI 계산",
           "cm/360 계산",
+          "저감도·중감도·고감도 성향 진단",
+          "스코프(ADS) 감도 계산",
           "CS2·Apex Legends·오버워치 2 감도 변환",
-          "프로 선수 감도 프리셋"
+          "프로 선수 감도 프리셋 검색·팀 필터"
         ]
       },
       {
@@ -82,6 +84,22 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "아니요. 참고용 예시일 뿐입니다. 손 크기, 마우스 패드, 주 사용 무기에 따라 편한 값은 달라집니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "내 감도가 저감도인지 고감도인지 어떻게 알 수 있나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "eDPI(마우스 DPI × 게임 내 감도)로 구간을 나눠 참고합니다. 발로란트 기준으로 대략 280 미만은 저감도, 280~399는 중감도, 400 이상은 고감도로 볼 수 있습니다. 계산기에 값을 넣으면 성향 구간과 cm/360, 프로 선수 중앙값과의 차이를 함께 보여 줍니다."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "스코프(ADS) 감도는 어떻게 계산하나요?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "발로란트는 게임 내 ADS 배율 하나가 모든 조준경에 적용됩니다. 스코프 감도 = 기본 감도 × ADS 배율이고, 스코프 eDPI = DPI × 스코프 감도입니다. ADS 감도 계산기에서 배율별 스코프 감도와 cm/360, 화면 감도를 유지하는 참고 배율(1/배율)을 확인할 수 있습니다."
             }
           }
         ]
@@ -148,6 +166,26 @@
         </article>
       </div>
 
+      <article class="diagnosis-card" aria-labelledby="diagnosis-title">
+        <div class="diagnosis-head">
+          <div>
+            <p class="eyebrow" data-i18n="diagnosis.eyebrow">감도 성향</p>
+            <h3 id="diagnosis-title" data-i18n="diagnosis.title">내 감도는 어느 구간일까요?</h3>
+          </div>
+          <span id="bandGroup" class="band-badge band-mid"></span>
+        </div>
+        <p class="diagnosis-band">
+          <strong id="bandName"></strong>
+          <span id="bandRange" class="diagnosis-range"></span>
+        </p>
+        <p id="bandAdvice" class="diagnosis-advice"></p>
+        <div class="band-scale" aria-hidden="true">
+          <div class="band-scale-track"><span id="bandMarker" class="band-scale-marker"></span></div>
+          <div class="band-scale-labels"><span>0</span><span>200</span><span>400</span><span>600+</span></div>
+        </div>
+        <p id="bandCompare" class="diagnosis-compare"></p>
+      </article>
+
       <article class="exploration-card">
         <h3 data-i18n="explore.title">주변 값도 시험해 보세요</h3>
         <p data-i18n="explore.desc">아래 값은 현재 감도의 ±20% 지점입니다. “정답”이 아니라 비교용이니 한 번에 하나씩 연습 모드에서 테스트해 보세요.</p>
@@ -175,12 +213,18 @@
         </div>
         <p class="privacy-note" id="presetCount"></p>
       </div>
-      <p class="section-intro" data-i18n="presets.intro">이름·팀·역할로 프로 선수를 찾아 내 감도와 비교해 보세요. 카드를 누르면 그 값이 계산기에 바로 들어갑니다.</p>
+      <p class="section-intro" data-i18n="presets.intro">이름·팀·역할·지역으로 프로 선수를 찾아 내 감도와 비교해 보세요. 카드를 누르면 그 값이 계산기에 바로 들어가고, '설정 복사'로 DPI·감도를 클립보드에 복사할 수 있습니다.</p>
 
       <div class="preset-controls">
         <div class="field">
           <label for="presetSearch" data-i18n="presets.searchLabel">선수·팀 검색</label>
           <input type="search" id="presetSearch" autocomplete="off" placeholder="예: TenZ, T1, DRX" data-i18n-placeholder="presets.searchPlaceholder">
+        </div>
+        <div class="field">
+          <label for="presetTeam" data-i18n="presets.teamLabel">팀</label>
+          <select id="presetTeam">
+            <option value="all" data-i18n="presets.allTeams">전체 팀</option>
+          </select>
         </div>
         <div class="field">
           <label for="presetRole" data-i18n="presets.roleLabel">역할</label>
@@ -279,6 +323,57 @@
       </div>
     </section>
 
+    <section id="ads" class="panel ads-panel" aria-labelledby="ads-title">
+      <p class="eyebrow" data-i18n="ads.eyebrow">스코프 감도</p>
+      <h2 id="ads-title" data-i18n="ads.title">스코프(ADS) 감도 계산</h2>
+      <p class="section-intro" data-i18n="ads.intro">발로란트는 게임 내 ADS 배율 하나로 모든 조준경 감도가 정해집니다. 현재 감도와 ADS 배율을 넣으면 스코프 배율별 감도·eDPI·cm/360을 보여 줍니다.</p>
+
+      <form id="adsForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="adsDpi" data-i18n="calc.dpiLabel">마우스 DPI</label>
+            <input type="number" id="adsDpi" name="dpi" min="100" max="20000" step="1" inputmode="numeric" required>
+          </div>
+          <div class="field">
+            <label for="adsSens" data-i18n="calc.sensLabel">발로란트 감도</label>
+            <input type="number" id="adsSens" name="sensitivity" min="0.001" max="10" step="0.001" inputmode="decimal" required>
+          </div>
+          <div class="field">
+            <label for="adsMultiplier" data-i18n="ads.multiplierLabel">ADS 배율</label>
+            <input type="number" id="adsMultiplier" name="multiplier" min="0.1" max="2" step="0.05" inputmode="decimal" value="1">
+            <p class="field-help" data-i18n="ads.multiplierHelp">게임 설정의 ADS 배율 (기본 1.0)</p>
+          </div>
+        </div>
+        <p id="adsError" class="form-error hidden" role="alert"></p>
+        <div class="button-row">
+          <button class="button button-primary" type="submit" data-i18n="ads.submit">스코프 감도 계산</button>
+          <button id="adsUseCalcBtn" class="button button-secondary" type="button" data-i18n="ads.useCalc">계산기 값 사용</button>
+        </div>
+      </form>
+
+      <div id="adsResults" class="hidden">
+        <div class="section-heading converter-heading">
+          <h3 data-i18n="ads.resultsTitle">스코프 배율별 감도</h3>
+          <p class="privacy-note"><span id="adsBaseSummary"></span></p>
+        </div>
+        <div class="table-wrap">
+          <table class="converter-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="ads.colScope">스코프</th>
+                <th scope="col" data-i18n="ads.colSens">스코프 감도</th>
+                <th scope="col" data-i18n="ads.colEdpi">스코프 eDPI</th>
+                <th scope="col" data-i18n="ads.colCm">cm/360</th>
+                <th scope="col" data-i18n="ads.colIdeal">동일 화면 감도 참고</th>
+              </tr>
+            </thead>
+            <tbody id="adsBody"></tbody>
+          </table>
+        </div>
+        <p class="fine-print" data-i18n="ads.note">스코프 감도는 기본 감도 × ADS 배율입니다. '동일 화면 감도 참고'는 화면에서 느리는 민감도를 유지하기 위한 1/배율 값으로, 참고용입니다. 배율·FOV·무기별 차이는 인게임에서 확인하세요.</p>
+      </div>
+    </section>
+
     <section class="panel info-panel" aria-labelledby="faq-title">
       <h2 id="faq-title" data-i18n="faq.title">숫자가 무슨 뜻인가요?</h2>
       <details>
@@ -301,6 +396,14 @@
         <summary data-i18n="faq.q5">프로 감도가 정답인가요?</summary>
         <p data-i18n="faq.a5">아니요. 참고용 예시일 뿐입니다. 손 크기, 마우스 패드, 주 사용 무기에 따라 편한 값은 달라집니다.</p>
       </details>
+      <details>
+        <summary data-i18n="faq.q6">내 감도가 저감도인지 고감도인지 어떻게 알 수 있나요?</summary>
+        <p data-i18n="faq.a6">eDPI(마우스 DPI × 게임 내 감도)로 구간을 나눠 참고합니다. 발로란트 기준으로 대략 280 미만은 저감도, 280~399는 중감도, 400 이상은 고감도로 볼 수 있습니다. 계산기에 값을 넣으면 성향 구간과 cm/360, 프로 선수 중앙값과의 차이를 함께 보여 줍니다.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q7">스코프(ADS) 감도는 어떻게 계산하나요?</summary>
+        <p data-i18n="faq.a7">발로란트는 게임 내 ADS 배율 하나가 모든 조준경에 적용됩니다. 스코프 감도 = 기본 감도 × ADS 배율이고, 스코프 eDPI = DPI × 스코프 감도입니다. ADS 감도 계산기에서 배율별 스코프 감도와 cm/360, 화면 감도를 유지하는 참고 배율(1/배율)을 확인할 수 있습니다.</p>
+      </details>
     </section>
 
     <aside id="adSlot" class="monetization-slot" aria-label="광고" hidden></aside>
@@ -311,9 +414,9 @@
     <p data-i18n="footer.text">발로란트 유저를 위해 만들었습니다. 모든 계산은 브라우저에서 실행됩니다.</p>
   </footer>
 
-  <script src="pro-presets.js?v=2026-12-05b"></script>
-  <script src="script.js?v=2026-12-05b"></script>
-  <script src="monetization.config.js?v=2026-12-05b"></script>
-  <script src="monetization.js?v=2026-12-05b"></script>
+  <script src="pro-presets.js?v=2026-12-06a"></script>
+  <script src="script.js?v=2026-12-06a"></script>
+  <script src="monetization.config.js?v=2026-12-06a"></script>
+  <script src="monetization.js?v=2026-12-06a"></script>
 </body>
 </html>
