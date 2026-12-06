@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dltigynor46.github.io/valorant-sens-frontend/</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://dltigynor46.github.io/valorant-sens-frontend/og-image.png</image:loc>
+      <image:title>발로란트 감도 계산기</image:title>
+      <image:caption>발로란트 감도를 eDPI·cm/360으로 계산하고 감도 성향을 진단하는 무료 웹 계산기</image:caption>
+    </image:image>
   </url>
 </urlset>
