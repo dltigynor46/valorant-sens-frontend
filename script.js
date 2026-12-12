@@ -120,6 +120,9 @@ const I18N = {
     "diagnosis.compare": "프로 {count}명 중앙값 eDPI {median}보다 {delta} {direction}",
     "diagnosis.higher": "높습니다",
     "diagnosis.lower": "낮습니다",
+    "diagnosis.prosTitle": "내 eDPI와 가장 가까운 프로 설정",
+    "diagnosis.prosApply": "{name}({team}) 설정 적용 · eDPI {edpi}",
+    "diagnosis.prosHint": "버튼을 누르면 그 선수 설정으로 계산기가 바뀝니다.",
     "band.groupLow": "저감도",
     "band.groupMid": "중감도",
     "band.groupHigh": "고감도",
@@ -286,6 +289,9 @@ const I18N = {
     "diagnosis.compare": "That is {delta} {direction} the pro median of {median} eDPI ({count} players).",
     "diagnosis.higher": "higher than",
     "diagnosis.lower": "lower than",
+    "diagnosis.prosTitle": "Closest pro settings to your eDPI",
+    "diagnosis.prosApply": "Apply {name} ({team}) · {edpi} eDPI",
+    "diagnosis.prosHint": "Tap a player to load their settings into the calculator.",
     "band.groupLow": "Low sensitivity",
     "band.groupMid": "Medium sensitivity",
     "band.groupHigh": "High sensitivity",
@@ -441,6 +447,9 @@ const elements = {
   bandAdvice: document.getElementById("bandAdvice"),
   bandMarker: document.getElementById("bandMarker"),
   bandCompare: document.getElementById("bandCompare"),
+  bandPros: document.getElementById("bandPros"),
+  bandProsHint: document.getElementById("bandProsHint"),
+  bandProsTitle: document.getElementById("bandProsTitle"),
   adsForm: document.getElementById("adsForm"),
   adsDpi: document.getElementById("adsDpi"),
   adsSens: document.getElementById("adsSens"),
@@ -564,6 +573,64 @@ function bandRangeLabel(band) {
   return t("diagnosis.range", { min: band.min, max: band.max - 1 });
 }
 
+/**
+ * 내 eDPI와 가장 가까운 프로 선수 설정 N명.
+ * 같은 거리면 eDPI가 낮은 쪽(정밀 조준형)을 먼저 보여 줍니다.
+ */
+function closestPros(edpi, count = 3) {
+  const target = Number(edpi);
+  if (!Number.isFinite(target) || target <= 0) return [];
+  return PRO_PLAYERS.map((preset) => ({
+    preset,
+    distance: Math.abs(preset.dpi * preset.sensitivity - target),
+  }))
+    .sort((a, b) => {
+      if (a.distance !== b.distance) return a.distance - b.distance;
+      return a.preset.dpi * a.preset.sensitivity - b.preset.dpi * b.preset.sensitivity;
+    })
+    .slice(0, Math.max(1, count));
+}
+
+function renderClosestPros(result) {
+  if (!elements.bandPros) return;
+  elements.bandPros.textContent = "";
+  elements.bandPros.classList.add("hidden");
+  if (elements.bandProsHint) elements.bandProsHint.classList.add("hidden");
+  if (elements.bandProsTitle) elements.bandProsTitle.classList.add("hidden");
+
+  const matches = closestPros(result.edpi, 3);
+  if (!matches.length) return;
+
+  matches.forEach(({ preset, distance }) => {
+    const edpi = preset.dpi * preset.sensitivity;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pro-chip";
+    button.setAttribute("aria-label", t("diagnosis.prosApply", {
+      name: preset.name,
+      team: preset.team,
+      edpi: formatNumber(edpi, 1),
+    }));
+
+    const name = document.createElement("strong");
+    name.textContent = preset.name;
+    const meta = document.createElement("span");
+    const diff = edpi - result.edpi;
+    const sign = diff >= 0 ? "+" : "-";
+    meta.textContent =
+      preset.team + " · " + formatNumber(edpi, 0) + " eDPI (" + sign +
+      formatNumber(Math.abs(diff), 0) + ")";
+
+    button.append(name, meta);
+    button.addEventListener("click", () => applyPreset(preset));
+    elements.bandPros.append(button);
+  });
+
+  elements.bandPros.classList.remove("hidden");
+  if (elements.bandProsHint) elements.bandProsHint.classList.remove("hidden");
+  if (elements.bandProsTitle) elements.bandProsTitle.classList.remove("hidden");
+}
+
 function renderDiagnosis(result) {
   if (!elements.bandName || !elements.bandGroup || !result) return;
 
@@ -593,6 +660,8 @@ function renderDiagnosis(result) {
       elements.bandCompare.textContent = "";
     }
   }
+
+  renderClosestPros(result);
 }
 
 function cm360For(dpi, sensitivity, yaw) {
